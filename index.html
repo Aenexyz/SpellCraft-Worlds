@@ -4697,7 +4697,7 @@ function drawHand(){
 }
 function log(s){S.log.unshift(s);if(S.log.length>40)S.log.pop()}
 function intentOf(E){const p=ENEMIES[E.id].pattern;return p[E.step%p.length]}
-const FOE_ATK=['atk','heavy','drain','multi','stab','poison','bleed'];function foeMul(E){return(E.elite?1.5:1)*(E.charged?2:1)*(E.rage?1.5:1)*(1+.1*Math.max(0,(E.lvl||1)-1))}const _intentOf0=intentOf;intentOf=function(E){const i=_intentOf0(E);return E.rage&&i[0]==='def'?['heavy',15]:i};function warEnrage(E,def){E.enraged=true;E.rage=true;E.block=0;log(`<span class="r"><b>${def.name}</b> flies into a rage! +50% damage, no more shields, and it charges up twice as often.</span>`);Stage.enemyBurst('#ff3a2a',46);Stage.enemyRing('#ff3a2a');setTimeout(()=>Stage.enemyRing('#ffb04a'),200);setTimeout(()=>Stage.enemyBurst('#ffd84a',20),260);Stage.float('enemy','ENRAGED','#ff3a2a','+50% DAMAGE',120)}const foeEl=(E,v,s)=>E.elem?Math.max(2,Math.round((v+s)*.3)):0;
+const FOE_ATK=['atk','heavy','drain','multi','stab','poison','bleed'];function foeMul(E){return(E.elite?1.5:1)*(E.charged?2:1)*(E.rage?1.5:1)*(1+.1*Math.max(0,(E.lvl||1)-1))}const _intentOf0=intentOf;intentOf=function(E){const i=_intentOf0(E);return E.rage&&i[0]==='def'?['heavy',15]:i};function warEnrage(E,def){E.enraged=true;E.rage=true;E.block=0;log(`<span class="r"><b>${def.name}</b> flies into a rage! +50% damage, no more shields, and it charges up twice as often.</span>`);Stage.enemyBurst('#ff3a2a',46);Stage.enemyRing('#ff3a2a');setTimeout(()=>Stage.enemyRing('#ffb04a'),200);setTimeout(()=>Stage.enemyBurst('#ffd84a',20),260);Stage.float('enemy','ENRAGED','#ff3a2a','+50% DAMAGE',120)}const foeEl=(E,v,s)=>E.elem?Math.max(2,Math.round((v+s)*.3))+(E.mBon||0):0;
 const iceAgeHits=E=>S.iceAge>0&&E&&modOf(E,'ice')>=1;
 function intentText(E){
   let[t,v,n]=intentOf(E);let s=E.str+E.bonus;if(FOE_ATK.includes(t)){const k=foeMul(E);v=Math.round(v*k);s=Math.round(s*k)}const ch=x=>{x=E.chill?Math.round(x*.6):x;return iceAgeHits(E)?Math.round(x*.5):x};const I=INTENTS[t];
@@ -4751,7 +4751,7 @@ function doFuse(){
   S.busy=true;S.mana=Math.min(S.maxMana,S.mana-cost);if(cost<0)setTimeout(()=>Stage.float('player',`+${-cost}`,'#6cb2ff','MANA',0),250);
   const[c1,c2]=S.sel.map(card);const R=gearFuse(c1,c2);
   {const E=S.enemy;if(E&&E.ward&&R.dmg.length){R.warded=true;if(E.hardWard){if(!(S.kitems&&S.kitems.dispel))S.toast='Sir Morrow\'s Spell Ward absorbs everything. Willow may know how to break it.'}else{E.ward=false;E.wardT=0}}}
-  {const g=stats();S.combos=(S.combos||0)+1;S.struck=true;if(g.blockAtk&&S.block>0&&R.dmg.length&&R.dmg.some(p=>p.p>0)){R.dmg[0].p+=S.block;R.blockAdd=S.block}if(R.dmg.length&&!R.crit&&!R.charged){const nova=g.supernova&&S.combos%3===0;const cc=(g.crit||0)+(R.critAdd||0)+(S.luckT>0?30:0)+(S.critNext||0);if(R.dmg.length)S.critNext=0;if(nova||(cc>0&&Math.random()*100<cc)){R.crit=true;R.nova=nova;const cm=2+(g.critDmg||0)/100;R.dmg.forEach(p=>p.p=Math.round(p.p*cm))}}}
+  {const g=stats();S.combos=(S.combos||0)+1;S.struck=true;if(g.blockAtk&&S.block>0&&R.dmg.length&&R.dmg.some(p=>p.p>0)){R.dmg[0].p+=S.block;R.blockAdd=S.block}if(R.dmg.length&&!R.crit&&!R.charged){const nova=g.supernova&&S.combos%3===0;const cc=(g.crit||0)+(R.critAdd||0)+(S.luckT>0?30:0)+(S.critNext||0)+(S.twCrit||0);if(R.dmg.length)S.critNext=0;if(nova||(cc>0&&Math.random()*100<cc)){R.crit=true;R.nova=nova;const cm=2+(g.critDmg||0)/100;R.dmg.forEach(p=>p.p=Math.round(p.p*cm))}}}
   if(R.charged){if(R.charged.float){R.mult=R.charged.lo+Math.random()*(R.charged.hi-R.charged.lo);R.dmg[0].p=Math.round(R.charged.sum*R.mult)+R.bonus}else{const lo=R.charged.ilo||3,hi=R.charged.ihi||7;R.mult=lo+Math.floor(Math.random()*(hi-lo+1));R.dmg[0].p=R.charged.sum*R.mult+(R.charged.add||0)+R.bonus;if(R.charged.crit&&R.mult>=R.charged.crit)R.crit=true}}
   if(R.titan&&R.dmg.length){const tot=R.dmg[0].p,dbl=Math.random()<.5,T=dbl?tot*2:tot;R.dmg=[{t:'pierce',p:Math.ceil(T/2)},{t:'blunt',p:Math.floor(T/2)}];if(dbl){R.crit=true;R.titanCrit=true}}
   if(S.ambushCrit&&R.dmg.length&&R.dmg.some(p=>p.p>0)){S.ambushCrit=false;const k=+(2+(stats().critDmg||0)/100).toFixed(2);R.dmg.forEach(p=>p.p=Math.round(p.p*k));R.crit=true;R.ambushX=k;log(`<b>Ambush critical!</b> ${R.name} hits for ${k}x damage.`)}
@@ -4875,7 +4875,7 @@ function hurtPlayer(raw,delay,pierce){
   if(S.tumble){if(Math.random()*100<S.tumble.ch){Stage.float('player','DODGE','#bff5d8','TUMBLE',delay);Stage.dodgeFx(delay);return 0}S.tumble.ch=Math.min(95,S.tumble.ch+20)}
   if(S.lava)dealToEnemy(S.lava,'fire','LAVA',(delay||0)+200);
   if(S.reflect&&x>0&&E.hp>0){E.hp-=x;Stage.float('enemy',x,'#bfe9ff','REFLECT',(delay||0)+180);Stage.reflectFx(delay||0)}
-  if(S.dodge>0&&Math.random()*100<S.dodge){Stage.float('player','DODGE','#bff5d8','',delay);Stage.dodgeFx(delay);if(stats().dodgeCrit){S.critNext=100;Stage.float('player','NEXT HIT CRITS','#ffd23f','',(delay||0)+260)}counterStrike(delay);return 0}
+  if((S.dodge||0)+(S.twDodge||0)>0&&Math.random()*100<(S.dodge||0)+(S.twDodge||0)){window.__onDodge&&window.__onDodge(delay);Stage.float('player','DODGE','#bff5d8','',delay);Stage.dodgeFx(delay);if(stats().dodgeCrit){S.critNext=100;Stage.float('player','NEXT HIT CRITS','#ffd23f','',(delay||0)+260)}counterStrike(delay);return 0}
   let ironP=0;
   if(S.parry){const pr=S.parry;S.parry=null;x-=pr.full?x:Math.ceil(x/2);if(pr.iron)ironP=pr.p;else if(pr.storm){Stage.defFx&&Stage.defFx('stormHit',delay);for(let k=0;k<3;k++)dealToEnemy(pr.storm,'slash','BLADE',(delay||0)+200+k*170)}else dealToEnemy(pr.p,pr.t,'PARRY',(delay||0)+120);Stage.parryFx(delay)}
   if(S.ironGuard&&x>0){x=1;S.ironGuard=false;Stage.float('player','IRON WILL','#b8c0cc','DAMAGE REDUCED TO 1',(delay||0)+120)}
@@ -4912,8 +4912,8 @@ function nextFoe(){
   setTimeout(()=>{
   S.enemy=E;Stage.focus(E.slot||0);
   const def=ENEMIES[E.id];
-  E.block=0;E.shocked=false;let wait=0;
-  if(E.burn>0){const d=Math.round((3*Math.max(1,E.burnS||1)+(stats().burnDmg||0))*(E.hell?3:1)*modOf(E,'fire'));E.hp-=d;E.burn--;if(!E.burn){E.hell=false;E.bsBurn=false}log(`${E.hell?'Hellfire':'Burn'} deals ${d} to ${def.name}.`);Stage.float('enemy',d,E.hell?'#c060ff':'#ff7b3a',E.hell?'HELLFIRE':'BURN');Stage.enemyBurst('#ff7b3a',14);
+  E.block=E.mShield>0?(E.mShield=Math.min(E.mShield,E.block||0)):0;E.shocked=false;let wait=0;
+  if(E.burn>0){const d=window.__burnD?window.__burnD(E):Math.round((3*Math.max(1,E.burnS||1)+(stats().burnDmg||0))*(E.hell?3:1)*modOf(E,'fire'));E.hp-=d;window.__burnHeal&&window.__burnHeal(d);E.burn--;if(!E.burn){E.hell=false;E.bsBurn=false}log(`${E.hell?'Hellfire':'Burn'} deals ${d} to ${def.name}.`);Stage.float('enemy',d,E.hell?'#c060ff':'#ff7b3a',E.hell?'HELLFIRE':'BURN');Stage.enemyBurst('#ff7b3a',14);
     render();if(E.hp<=0&&!foeRevive(E)){Stage.enemyDie();setTimeout(nextFoe,1100);return}wait=550}
   if(E.bleed>0){const d=E.bleedP||3;E.hp-=d;E.bleed--;if(!E.bleed)E.bleedP=0;log(`Bleeding deals ${d} to ${def.name}.`);Stage.float('enemy',d,'#e0404a','BLEED',wait);setTimeout(()=>Stage.enemyBurst('#c0303a',12),wait);render();if(E.hp<=0&&!foeRevive(E)){Stage.enemyDie();setTimeout(nextFoe,1100+wait);return}wait+=500}
   render();setTimeout(enemyAct,wait);
@@ -5134,13 +5134,14 @@ function statusHTML(E){
   if(E.frozen)s.push(`<span class="chip st" style="--tc:var(--ice)">Frozen</span>`);
   if(E.blind)s.push(`<span class="chip st" style="--tc:var(--phys)">Blind ${E.blind}%</span>`);
   if(E.str)s.push(`<span class="chip st" style="--tc:var(--danger)">Attack +${E.str}</span>`);
+  if(E.mBon)s.push(`<span class="chip st" style="--tc:${E.elem?hexOf(E.elem):'var(--danger)'}">Mastery bane: +${E.mBon} ${E.elem?TYPENAME[E.elem]:''} · 30% ignores block</span>`);
   return s.length?`<div class="chips">${s.join('')}</div>`:'';
 }
 function playerStatusHTML(){
   const s=[];
   if(S.poison)s.push(`<span class="chip st" style="--tc:#9be05a">Poison ${S.poison.d} · ${S.poison.t}t</span>`);
   if(S.pbleed)s.push(`<span class="chip st" style="--tc:#ff5a64">Bleeding ${S.pbleed.d} · ${S.pbleed.t}t</span>`);
-  {const D=(c,t)=>s.push(`<span class="chip st" style="--tc:${c}">${t}</span>`);if(S.knightT>0)D('#e8eef6',`Argent Knight ${S.knightT}t${S.argent?' · reflect':''}`);if(S.bulwark)D('#59c9c2','Bulwark');if(S.aegis&&S.barrier>0)D('#9fe2ff','Aegis Dome');if(S.retri&&S.barrier>0)D('#ffd36b',`Retribution ${S.retri.p}`);if(S.veilT>0)D('#b18bff',`Phase Veil ${S.veilT}t`);if(S.mirage>0)D('#9fe2ff',`Mirage ×${S.mirage}`);if(S.mirror)D('#e8f6ff','Mirror Guard');if(S.deflect>0)D('#fff6c0',`Deflect ×${S.deflect}`);if(S.venge)D('#ff5a64','Vengeance');if(S.shadowStep)D('#b18bff','Shadow Step');if(S.windDance)D('#bff5d8','Wind Dancer');if(S.tumble)D('#bff5d8',`Tumble ${S.tumble.ch}%`);if(S.spikes)D('#c8ccd6','Spike Wall')}
+  {const D=(c,t)=>s.push(`<span class="chip st" style="--tc:${c}">${t}</span>`);if(S.knightT>0)D('#e8eef6',`Argent Knight ${S.knightT}t${S.argent?' · reflect':''}`);if(S.bulwark)D('#59c9c2','Bulwark');if(S.aegis&&S.barrier>0)D('#9fe2ff','Aegis Dome');if(S.retri&&S.barrier>0)D('#ffd36b',`Retribution ${S.retri.p}`);if(S.veilT>0)D('#b18bff',`Phase Veil ${S.veilT}t`);if(S.mirage>0)D('#9fe2ff',`Mirage ×${S.mirage}`);if(S.mirror)D('#e8f6ff','Mirror Guard');if(S.deflect>0)D('#fff6c0',`Deflect ×${S.deflect}`);if(S.venge)D('#ff5a64','Vengeance');if(S.shadowStep)D('#b18bff','Shadow Step');if(S.windDance)D('#bff5d8','Wind Dancer');if(S.tumble)D('#bff5d8',`Tumble ${S.tumble.ch}%`);if(S.spikes)D('#c8ccd6','Spike Wall');if(S.rad>0)D('#ffe27a',`Radiance ${S.rad}/5`);if(S.tw>0)D('#bff5d8',`Tailwind ${S.tw}/5`);if(S.twDodge||S.twCrit)D('#bff5d8',`Gusts${S.twDodge?` +${S.twDodge}% dodge`:''}${S.twCrit?` +${S.twCrit}% crit`:''}`);if(S.flight>0)D('#e9fff4',`Flight ${S.flight}t`);if(S.flow>0)D('#7fd8ff',`Flow ${S.flow}`);if(S.wbub>0)D('#7fd8ff',`Bubble ×${S.wbub}`);if(S.hard>0)D('#b8803e',`Hardening ×${S.hard}`);if(S.eNext>0)D('#b8803e',`Next attack +${S.eNext} Earth`)}
   if(S.barrier)s.push(`<span class="chip st" style="--tc:${S.thorns?typeColor(S.thorns):'var(--guard)'}">${icon('shield')}Barrier ${S.barrier} · ${S.barrierT}t</span>`);
   if(S.dodge&&S.dodge>(stats().dodge||0))s.push(`<span class="chip st" style="--tc:var(--wind)">${icon('dodge')}Dodge ${S.dodge}%</span>`);
   if(S.stoneSkin)s.push(`<span class="chip st" style="--tc:var(--earth)">${icon('earth')}Stone skin: immune</span>`);
@@ -6458,26 +6459,26 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
   const TREE = {
     fire: [
       { t: 'el', o: [O('Unlock Fire', 'Fire cards can go in your deck. Fire burns.')] },
-      { t: 'p2', o: [O('Searing', 'Burn deals +3 damage each turn.'), O('Blaze', 'Fire skills deal +5 Fire damage.')] },
-      { t: 'p2', o: [O('Flashpoint', 'Fire skills deal 30% more damage to enemies at full HP.'), O('Cinders', 'Fire skills also hit every other enemy for 25% damage.')] },
-      { t: 'path', dep: true, o: [O('Blowtorch', 'Flashpoint now works on any enemy above 50% HP.'), O('Ember Rain', 'Cinders also add a burn stack to every enemy they hit.')] },
-      { t: 'p2', o: [O('Ignite', 'Fire skills add a burn stack on impact.'), O('Scorch', 'Fire skills deal 25% more damage to burning enemies.')] },
-      { t: 'p2', o: [O('Heat Sink', 'Fire skills restore 5 mana.'), O('Pyre', 'Fire skills deal +2 damage for every burn stack on the target.')] },
-      { t: 'p2', o: [O('Supernova', 'Fire + Fire explodes on every enemy and sets them all burning.'), O('Dragon\'s Breath', 'Fire + Fire adds 5 burn stacks and triggers the burn damage at once.')] },
+      { t: 'p2', o: [O('Searing', 'Burn deals +2 more damage per stack (5 per stack instead of 3).'), O('Kindle', 'Fire skills deal +2 Fire damage for every burn stack on the target.')] },
+      { t: 'p2', o: [O('Flashburn', 'Fire skills set off the target\'s burn at once, then its burn stacks are halved.'), O('Ember Spread', 'Fire skills add 1 burn stack to every other enemy.')] },
+      { t: 'p2', o: [O('Smoulder', 'Every enemy starts combat with 2 burn stacks.'), O('Firestorm', 'Fire skills also hit every other enemy for 30% of their damage as Fire.')] },
+      { t: 'p2', o: [O('Ignite', 'All your skills and attacks add 1 burn stack.'), O('Scorch', 'All your skills and attacks deal 30% more damage to burning enemies.')] },
+      { t: 'p2', o: [O('Combustion', 'Each time an enemy\'s burn reaches a multiple of 5 stacks (5, 10, 15...), it bursts for 20 Fire damage.'), O('Cauterize', 'Each time burn deals damage, you heal 50% of it.')] },
+      { t: 'p2', o: [O('Inferno', 'Fire + Fire deals 5 Fire damage to every enemy for each burn stack on the battlefield, then gives every enemy 3 burn stacks.'), O('Dragon\'s Breath', 'Fire + Fire gives every enemy 5 burn stacks and sets off their burn at once.')] },
       { t: 'path', o: [O('Wildfire', 'Fire skills have a 30% chance to trigger twice.')] },
-      { t: 'path', o: [ABS('fire')] },
-      { t: 'p3', o: [O('Fire Aura', 'All your attacks add 2 burn stacks.'), O('Flameguard', 'When an enemy hits you, it gains 3 burn stacks.'), O('Radiant Fire', 'Every enemy starts combat with 5 burn stacks.')] }],
+      { t: 'path', o: [O('Undying Flame', 'Fire damage and burn ignore resistance and pierce immunity to Fire.')] },
+      { t: 'p3', o: [O('Fire Aura', 'All your skills and attacks add 3 burn stacks.'), O('Flameguard', 'When an enemy hits you, it gains 3 burn stacks.'), O('Radiant Fire', 'Every enemy starts combat with 5 burn stacks.')] }],
     water: [
-      { t: 'el', o: [O('Unlock Water', 'Water cards can go in your deck. Water soaks and heals.')] },
-      { t: 'p2', o: [O('Drench', 'Water skills soak for 4 turns instead of 2.'), O('Mending Tide', 'Water skills heal you 3.')] },
-      { t: 'p2', o: [O('Torrent', 'Water skills deal +6 Water damage.'), O('Cleansing Flow', 'Water skills cleanse your poison and bleeding.')] },
-      { t: 'path', dep: true, o: [O('Flood', 'Torrent\'s bonus also hits a second enemy.'), O('Purifying Spring', 'Cleansing Flow also heals you 5.')] },
-      { t: 'p2', o: [O('Undertow', 'Soaked enemies take 20% more damage from all your attacks.'), O('Bubble', 'Water skills give you a 6-point barrier.')] },
-      { t: 'p2', o: [O('Cold Snap', 'Water skills chill the target (its next attack deals 40% less).'), O('Wellspring', 'Water skills restore 6 mana.')] },
-      { t: 'p2', o: [O('Tidal Wave', 'Water + Water hits every enemy and breaks their shields.'), O('Whirlpool', 'Water + Water soaks every enemy, and they take 20% more damage for 2 hits.')] },
-      { t: 'path', o: [O('Overflow', 'Water skills heal 4. Healing past your max HP becomes barrier (up to 10).')] },
-      { t: 'path', o: [ABS('water')] },
-      { t: 'p3', o: [O('Tide Aura', 'Heal 3 at the start of each of your turns.'), O('Riptide', 'Every attack on a soaked enemy heals you 3.'), O('Deluge', 'Every enemy starts combat soaked for 4 turns.')] }],
+      { t: 'el', o: [O('Unlock Water', 'Water cards can go in your deck. Every Water skill you use gives you 1 Flow, which builds up for the whole battle.')] },
+      { t: 'p2', o: [O('Healing Current', 'Every 3 Flow heals you 5% of your max HP.'), O('Rising Tide', 'Water skills deal +3 Water damage per Flow.')] },
+      { t: 'p2', o: [O('Tide Guard', 'Every 5 Flow gives you 10 block.'), O('Undercurrent', 'Each Flow cuts physical and Fire damage you take by 3% (up to 99%).')] },
+      { t: 'p2', o: [O('Deep Well', 'Each Flow gives +10 max mana for the battle.'), O('Spring Tide', 'Every 3 Flow restores 3 mana per Flow.')] },
+      { t: 'p2', o: [O('Healing Bubble', 'Water skills make a bubble (up to 3). When an enemy attacks, a bubble pops: heal 10 HP and restore 10 mana.'), O('Mana Bubble', 'Water skills make a bubble (up to 3). When an enemy attacks, a bubble pops: restore 20 mana.')] },
+      { t: 'p2', o: [O('Deep Freeze', 'Every 10 Flow freezes your target.'), O('Mana Shield', '+20 max mana for the battle. Damage you take hits your mana first.')] },
+      { t: 'p2', o: [O('Torrent', 'Water + Water gives you 10 Flow.'), O('Ocean Soul', 'Water + Water gives +100 max mana for the battle and 3 Flow.')] },
+      { t: 'path', o: [O('Overflow', 'Healing past your max HP and mana past your max mana become block.')] },
+      { t: 'path', o: [O('Piercing Tide', 'Water damage ignores resistance and pierces immunity to Water.')] },
+      { t: 'p3', o: [O('Glacial Flow', 'Water skills have a 5% chance per Flow to freeze the target.'), O('Confluence', 'Every skill gives 1 Flow, and Water skills give 2 more (3 in all).'), O('Sea of Mana', 'Gain max mana equal to your max HP for the battle.')] }],
     dark: [
       { t: 'el', o: [O('Unlock Dark', 'Dark cards can go in your deck. Dark adds curse marks (+5% damage taken each).')] },
       { t: 'p2', o: [O('Hex', 'Dark skills add 2 more curse marks.'), O('Siphon', 'Dark skills heal you for 20% of their damage.')] },
@@ -6491,37 +6492,37 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
       { t: 'p3', o: [O('Shadow Aura', 'All your attacks add 1 curse mark.'), O('Umbral Veil', 'When an enemy hits you, it gains 2 curse marks.'), O('Dread', 'Every enemy starts combat with 3 curse marks.')] }],
     light: [
       { t: 'el', o: [O('Unlock Light', 'Light cards can go in your deck. Light heals and blinds.')] },
-      { t: 'p2', o: [O('Sanctify', 'Light skills grant 4 block.'), O('Smite', 'Light skills deal +8 Light damage to enemies weak to Light, like the undead.')] },
-      { t: 'p2', o: [O('Purify', 'Light skills cleanse your poison and bleeding.'), O('Blessing', 'Light skills give you a 5-point barrier.')] },
-      { t: 'path', dep: true, o: [O('Restoration', 'Purify also heals you 6.'), O('Greater Blessing', 'Blessing\'s barrier rises to 10.')] },
-      { t: 'p2', o: [O('Dazzle', 'Light skills blind the target (25% miss).'), O('Radiance', 'Light skills heal 3 more.')] },
-      { t: 'p2', o: [O('Consecrate', 'Light skills also hit every other enemy for 30% damage.'), O('Beacon', 'Light skills restore 8 mana.')] },
-      { t: 'p2', o: [O('Judgment', 'Light + Light deals double damage to enemies below 30% HP.'), O('Sanctuary', 'Light + Light makes you take 50% less damage for 2 turns.')] },
-      { t: 'path', o: [O('Everlight', 'Light skills restore 10 mana.')] },
-      { t: 'path', o: [ABS('light')] },
-      { t: 'p3', o: [O('Halo', 'All your attacks grant 3 block.'), O('Retribution', 'When an enemy hits you, 30% chance to blind it and reflect 5 damage.'), O('Dawn', 'Start combat with a 10-point barrier, and every enemy is blinded (30% miss).')] }],
+      { t: 'p2', o: [O('Radiant Mending', 'Light skills give you 1 Radiance (up to 5). At 5, Radiance peaks: heal 10% of your max HP, then it resets.'), O('Radiant Guard', 'Light skills give you 1 Radiance (up to 5). At 5, Radiance peaks: gain 10 block, then it resets.')] },
+      { t: 'p2', o: [O('Purifying Light', 'When Radiance peaks, it also removes your debuffs (poison, bleeding, burning, exposed, weakened).'), O('Radiant Burst', 'When Radiance peaks, it bursts on your target for Light damage equal to your block.')] },
+      { t: 'p2', o: [O('Inner Light', 'Light skills give 1 more Radiance (2 in all).'), O('Holy Wrath', 'Whenever you heal, every enemy takes damage equal to the amount healed.')] },
+      { t: 'p2', o: [O('Lay on Hands', 'Light skills heal you 10.'), O('Shield of Faith', 'Your current block is added to Light skill damage.')] },
+      { t: 'p2', o: [O('Grace', 'All your healing is 50% stronger.'), O('Fortitude', '+50 max HP.')] },
+      { t: 'p2', o: [O('Miracle', 'Light + Light heals you to full and gives you 5 Radiance.'), O('Martyr', 'Light + Light halves your current HP and gives you block equal to the HP lost.')] },
+      { t: 'path', o: [O('Reflect', 'Damage your block stops is reflected back at the attacker, doubled.')] },
+      { t: 'path', o: [O('Holy Pierce', 'Light damage ignores resistance and pierces immunity to Light.')] },
+      { t: 'p3', o: [O('Radiant Aura', 'All your attacks give you 2 Radiance.'), O('Blessed Strikes', 'All your attacks heal you 10.'), O('Dawn', 'Start every battle with 5 Radiance (it peaks at once) and 10 block.')] }],
     wind: [
       { t: 'el', o: [O('Unlock Air', 'Air cards can go in your deck. Air is speed and dodging.')] },
-      { t: 'p2', o: [O('Gale Force', 'Air skills deal +5 Air damage.'), O('Tailwind', 'Air skills give you +20% dodge chance.')] },
-      { t: 'p2', o: [O('Crosswind', 'Air skills also hit a second enemy for 50% damage.'), O('Updraft', 'Air skills restore 5 mana.')] },
-      { t: 'path', dep: true, o: [O('Crossfire', 'Crosswind\'s second hit deals full damage.'), O('Jet Stream', 'Updraft restores 10 mana instead.')] },
-      { t: 'p2', o: [O('Shear', 'Air skills make the target take 20% more damage for 2 hits.'), O('Slipstream', 'Air skills restore 8 mana.')] },
-      { t: 'p2', o: [O('Squall', 'Air skills have a 15% chance to stun.'), O('Downburst', 'Air skills deal 30% more damage to stunned or blinded enemies.')] },
-      { t: 'p2', o: [O('Tornado', 'Air + Air hits every enemy and breaks their shields.'), O('Eye of the Storm', 'Air + Air gives you 60% dodge against the next attack.')] },
-      { t: 'path', o: [O('Boomerang', 'Air cards have a 30% chance to return to your hand after you use them.')] },
-      { t: 'path', o: [ABS('wind')] },
-      { t: 'p3', o: [O('Gale Aura', 'All your attacks make the target take 10% more damage (stacks to 50%).'), O('Evasion Current', 'At least 25% dodge chance at the start of every turn.'), O('First Wind', 'Start combat with full mana and 50% dodge.')] }],
+      { t: 'p2', o: [O('Fleetfoot', 'Air skills give you 1 Tailwind (up to 5). At 5, a Gust fires: +5% dodge for the rest of the battle, then Tailwind resets.'), O('Keen Wind', 'Air skills give you 1 Tailwind (up to 5). At 5, a Gust fires: +1% crit chance for the rest of the battle, then Tailwind resets.')] },
+      { t: 'p2', o: [O('Gust Echo', 'When an Air skill fires a Gust, 50% chance it hits again for free.'), O('Sharp Gust', 'Each Gust makes your next attack a critical hit.')] },
+      { t: 'p2', o: [O('Slipstream', 'Every critical hit gives +5% dodge for the rest of the battle.'), O('Riposte', 'Every dodge gives +5% crit chance for the rest of the battle.')] },
+      { t: 'p2', o: [O('Counter Gale', 'After you dodge, you strike back for 5 Air damage per Tailwind stack (it can crit).'), O('Evasive Draft', 'Every dodge gives you 1 Tailwind.')] },
+      { t: 'p2', o: [O('Gale Burst', 'Each Gust deals 20 Air damage to your target and heals you 5.'), O('Wind Wall', 'Each Tailwind stack cuts the damage you take by 10%.')] },
+      { t: 'p2', o: [O('Whirlwind', 'Air + Air strips every enemy\'s block and gives you 5 Tailwind.'), O('Second Gust', 'Air + Air strips every enemy\'s block, gives you 1 Tailwind and hits again.')] },
+      { t: 'path', o: [O('Jet Stream', 'All your skills and attacks give 1 Tailwind.')] },
+      { t: 'path', o: [O('Piercing Wind', 'Air damage ignores resistance and pierces immunity to Air.')] },
+      { t: 'p3', o: [O('Blade Storm', 'Each Air skill adds a 6-damage slash for every Tailwind stack you have.'), O('Flight', 'Each Gust lifts you into flight: physical attacks cannot touch you for 2 turns.'), O('Echo Strike', 'If you have any Tailwind, every skill and attack has a 50% chance to strike again (another enemy if there is one), using up all your Tailwind.')] }],
     earth: [
-      { t: 'el', o: [O('Unlock Earth', 'Earth cards can go in your deck. Earth gives block.')] },
-      { t: 'p2', o: [O('Bulwark', 'Earth skills grant 4 more block.'), O('Boulder', 'Earth skills deal +5 Earth damage.')] },
-      { t: 'p2', o: [O('Tremor', 'Earth skills also hit every other enemy for 30% damage.'), O('Granite', 'Earth skills grant 6 more block.')] },
-      { t: 'path', dep: true, o: [O('Fault Line', 'Tremor\'s splash rises to 60% damage.'), O('Bedrock Wall', 'Granite\'s bonus block rises to 12.')] },
-      { t: 'p2', o: [O('Stagger', 'Earth skills have a 20% chance to stun.'), O('Fortify', 'Earth skills give you a 6-point barrier.')] },
-      { t: 'p2', o: [O('Shatterpoint', 'Earth skills deal 50% more damage to shielded enemies and break their shield.'), O('Aftershock', 'Earth skills have a 25% chance to hit again for 50% damage.')] },
-      { t: 'p2', o: [O('Earthquake', 'Earth + Earth (Earthquake) deals 50% more damage.'), O('Stone Skin', 'Earth + Earth also gives you 20 block and a 10-point barrier.')] },
-      { t: 'path', o: [O('Bedrock', 'Block from Earth skills is 50% higher.')] },
-      { t: 'path', o: [ABS('earth')] },
-      { t: 'p3', o: [O('Mountain Aura', 'All your attacks grant 3 block.'), O('Spiked Hide', 'When an enemy hits you, it takes damage equal to 25% of your block.'), O('Mountain\'s Root', 'Start combat with a 15-point barrier.')] }]
+      { t: 'el', o: [O('Unlock Earth', 'Earth cards can go in your deck. Every Earth skill gives you 1 Hardening, which builds up for the whole battle.')] },
+      { t: 'p2', o: [O('Stoneskin', 'Each Hardening stack you gain gives 2 block.'), O('Tempered Rock', 'Earth skills deal +3 Earth damage per Hardening stack.')] },
+      { t: 'p2', o: [O('Rockfall', 'Earth skills deal +10 Blunt damage.'), O('Stone Wall', 'Earth skills give 10 block.')] },
+      { t: 'p2', o: [O('Concussion', 'Earth skills have a 3% chance per Hardening stack to stun.'), O('Crushing Weight', 'Earth skills deal +3 Blunt damage per Hardening stack.')] },
+      { t: 'p2', o: [O('Tremor', 'Earth skills and Blunt attacks also hit every other enemy for 50% damage.'), O('Temper', 'Blunt attacks give 1 Hardening, and Earth skills give 1 more (2 in all).')] },
+      { t: 'p2', o: [O('Mountain Heart', '+10 max HP per Hardening stack for the battle.'), O('Living Stone', 'Block you gain from skills and mastery becomes HP instead. Past full HP it raises your max HP for the battle.')] },
+      { t: 'p2', o: [O('Fortress', 'Earth + Earth gives 50 block.'), O('Avalanche', 'Earth + Earth makes your next attack deal +50 Earth damage.')] },
+      { t: 'path', o: [O('Bedrock', 'Each Hardening stack gives 3 more block, and Earth skills add 50% of your block as Earth damage.')] },
+      { t: 'path', o: [O('Piercing Stone', 'Earth damage ignores resistance and pierces immunity to Earth.')] },
+      { t: 'p3', o: [O('Mountain Aura', 'All your skills and attacks give 5 block.'), O('Spiked Hide', 'Damage your block stops is reflected back at the attacker.'), O('Mountain\'s Root', 'Start every battle with 20 block and 2 Hardening.')] }]
   };
   // ---- secondary elements: unlocked with skill points once both parents are at least level 1
   const SECS = {
@@ -6611,6 +6612,11 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
       if ((S.mastery.fire || 0) >= 6 && (P.fire || {})[6] === 0) give('lightning');
       S.mV = 3;
     }
+    if (!S.earthV2) { S.earthV2 = 1; const L = (S.mastery && S.mastery.earth) || 0; if (L > 1) { S.sp = (S.sp || 0) + (L - 1); S.mastery.earth = 1; if (S.mPick) S.mPick.earth = {}; S.toast = `The Earth mastery tree was redesigned. ${L - 1} skill point${L > 2 ? 's were' : ' was'} refunded.`; } }
+    if (!S.waterV2) { S.waterV2 = 1; const L = (S.mastery && S.mastery.water) || 0; if (L > 1) { S.sp = (S.sp || 0) + (L - 1); S.mastery.water = 1; if (S.mPick) S.mPick.water = {}; S.toast = `The Water mastery tree was redesigned. ${L - 1} skill point${L > 2 ? 's were' : ' was'} refunded.`; } }
+    if (!S.windV2) { S.windV2 = 1; const L = (S.mastery && S.mastery.wind) || 0; if (L > 1) { S.sp = (S.sp || 0) + (L - 1); S.mastery.wind = 1; if (S.mPick) S.mPick.wind = {}; S.toast = `The Air mastery tree was redesigned. ${L - 1} skill point${L > 2 ? 's were' : ' was'} refunded.`; } }
+    if (!S.fireV2) { S.fireV2 = 1; const L = (S.mastery && S.mastery.fire) || 0; if (L > 1) { S.sp = (S.sp || 0) + (L - 1); S.mastery.fire = 1; if (S.mPick) S.mPick.fire = {}; S.toast = `The Fire mastery tree was redesigned. ${L - 1} skill point${L > 2 ? 's were' : ' was'} refunded.`; } }
+    if (!S.lightV2) { S.lightV2 = 1; const L = (S.mastery && S.mastery.light) || 0; if (L > 1) { S.sp = (S.sp || 0) + (L - 1); S.mastery.light = 1; if (S.mPick) S.mPick.light = {}; S.toast = `The Light mastery tree was redesigned. ${L - 1} skill point${L > 2 ? 's were' : ' was'} refunded.`; } }
   }
   function masteryMigrate(d) { if (!d || d.mastery) return; d.mastery = {}; d.mUse = {}; (d.deck || []).concat(d.bag || []).forEach(c => { if (isElem(c.key)) d.mastery[c.key] = 1; }); }
   // any card SpellCraft adds directly (rewards, events) goes to the bag if its element is locked
@@ -6663,7 +6669,7 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
     const o = optAt(el, L + 1);
     if (L === 0) { S.toast = `${ELN[el]} unlocked! ${ELN[el]} cards can now go in your deck.`; lockSweep(); if (window.RPG && RPG.onElement) RPG.onElement(el); }
     else S.toast = `${ELN[el]} Mastery ${L + 1}: ${o.n}. ${o.d}`;
-    lockSweep(); S.mNode = Math.min(10, L + 2);
+    lockSweep(); S.mNode = Math.min(10, L + 2); try { recalc(); } catch (e) { }
     Stage.playerBurst && Stage.playerBurst(hexOf(el));
   }
   // ---------- the radial tree ----------
@@ -6895,10 +6901,79 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
   // ---------- combat ----------
   const elsOf = (c1, c2) => [...new Set([c1, c2].filter(c => c && isElem(c.key)).map(c => c.key))];
   const flo = (who, txt, col, lab, d) => { try { Stage.float(who, txt, col, lab, d || 0); } catch (e) { } };
-  function addBurn(F, n) { if (!F || F.hp <= 0 || modOf(F, 'fire') === 0) return; SC.burnify && SC.burnify(F); if (F.burn > 0) F.burnS = (F.burnS || 1) + n; else { F.burn = 3; if (n > 1) F.burnS = (F.burnS || 1) + n - 1; } }
+  function addBurn(F, n) { if (!F || F.hp <= 0 || fireMod(F) === 0) return; SC.burnify && SC.burnify(F); if (F.burn > 0) F.burnS = (F.burnS || 1) + n; else { F.burn = 3; if (n > 1) F.burnS = (F.burnS || 1) + n - 1; } }
+  function fireMod(F) { const m = modOf(F, 'fire'); return m === 0 && mLv('fire') >= 9 ? 1 : m; }
+  function burnD(F) { const per = 3 + (S && S.mastery && has('fire', 2, 0) ? 2 : 0); return Math.round((per * Math.max(1, F.burnS || 1) + (stats().burnDmg || 0)) * (F.hell ? 3 : 1) * fireMod(F)); }
+  function burnHeal(d) { if (d > 0 && S && S.mastery && has('fire', 6, 1) && S.hp > 0) heal(Math.max(1, Math.round(d * .5)), 'CAUTERIZE'); }
+  function burnTrigger(F, lab, delay) { if (!F || F.hp <= 0) return 0; const d = burnD(F); if (d <= 0) return 0; trueHit(F, d, lab || 'BURN', '#ff7b3a', delay || 0); burnHeal(d); return d; }
+  window.__burnD = F => burnD(F); window.__burnHeal = d => burnHeal(d);
+  window.__burnUp = (F, o, nw) => { if (!S || S.phase !== 'battle' || !S.mastery || !has('fire', 6, 0) || !F || F.hp <= 0) return; for (let k = Math.floor(o / 5) + 1; k <= Math.floor(nw / 5); k++) { const v = Math.round(20 * fireMod(F)); if (v > 0) { trueHit(F, v, 'COMBUSTION', '#ffb347', 460); log(`Combustion: ${ENEMIES[F.id].name}'s burn reaches ${k * 5} stacks and bursts for ${v}.`); } } };
   function poison(F, p, notes) { if (!F || F.hp <= 0) return; F.bleed = Math.max(F.bleed || 0, 3); F.bleedP = Math.max(F.bleedP || 0, p); notes && notes.push(`<span class="w">poisoned for ${p} a turn</span>`); }
   function barrier(v, lab) { S.barrier = Math.max(S.barrier || 0, v); S.barrierT = 3; flo('player', `+${v}`, '#59c9c2', lab || 'BARRIER', 260); }
-  function heal(h, lab) { h = Math.min(h, S.maxHp - S.hp); if (h > 0) { S.hp += h; flo('player', `+${h}`, '#7fe08a', lab || 'HEAL', 260); healNova(h); } return h; }
+  function heal(h, lab) { const ov = h - (S.maxHp - S.hp); if (ov > 0 && S.phase === 'battle' && S.mastery && has('water', 8)) overBlock(ov); h = Math.min(h, S.maxHp - S.hp); if (h > 0) { S.hp += h; flo('player', `+${h}`, '#7fe08a', lab || 'HEAL', 260); healNova(h); healWatch(); } return h; }
+  // ---- Light: Radiance stacks, and a watcher that sees every heal (Grace, Holy Wrath)
+  function offKill() { if (S.phase !== 'battle' || S.busy || S.foeT) return; if (!aliveFoes().length) { if (!S._winQ) { S._winQ = 1; setTimeout(() => { S._winQ = 0; if (S.phase === 'battle' && !aliveFoes().length) winBattle(); }, 900); } } else if (S.enemy && S.enemy.hp <= 0) setTarget(aliveFoes()[0]); }
+  function radGain(n, delay) { if (!S || S.phase !== 'battle' || !has('light', 2) || !(n > 0)) return; S.rad = (S.rad || 0) + n; flo('player', `+${n}`, '#ffe27a', 'RADIANCE', delay == null ? 300 : delay); while (S.rad >= 5) { S.rad -= 5; radPeak(); } }
+  function radPeak() {
+    Stage.playerBurst && Stage.playerBurst('#ffe27a'); flo('player', 'RADIANCE', '#fff3b0', 'PEAK', 380); log('Radiance peaks!');
+    const p2 = pickOf('light', 2);
+    if (p2 === 0) heal(Math.max(1, Math.round(S.maxHp * .1)), 'RADIANCE');
+    else if (p2 === 1) { S.block = (S.block || 0) + 10; flo('player', '+10', '#c8d2e0', 'RADIANT GUARD', 460); }
+    if (has('light', 3, 0) && (S.poison || S.pbleed || S.pburn || S.pvuln > 0 || S.weakNow || S.weakNext || S.poisonNext)) { S.poison = null; S.pbleed = null; S.pburn = null; S.pvuln = 0; S.weakNow = 0; S.weakNext = 0; S.poisonNext = 0; flo('player', 'PURIFIED', '#fff3b0', '', 540); log('The light purifies you.'); }
+    if (has('light', 3, 1)) { const b = S.block || 0, F = S.enemy && S.enemy.hp > 0 ? S.enemy : aliveFoes()[0]; if (b > 0 && F) setTimeout(() => { if (S.phase !== 'battle' || F.hp <= 0) return; if (F === S.enemy) dealToEnemy(b, 'light', 'RADIANT BURST', 0); else trueHit(F, b, 'RADIANT BURST', '#ffe27a', 0); log(`Radiance bursts for ${b} Light damage.`); offKill(); render(); }, 560); }
+  }
+  let _hwOn = false;
+  function healWatch() {
+    if (_hwOn || !S) return; if (S.phase !== 'battle' || !S.mastery) { S._hpW = null; if (S.mmB) setMM(); if (S.mhB || S.mhX) { S.mhB = 0; S.mhX = 0; try { recalc(); } catch (e) { } } return; }
+    if (S._hpW == null || S._mxW !== S.maxHp) { S._hpW = S.hp; S._mxW = S.maxHp; return; }
+    const d = S.hp - S._hpW; S._hpW = S.hp; if (d <= 0) return;
+    _hwOn = true;
+    try {
+      let tot = d;
+      if (has('light', 6, 0)) { const b = Math.min(Math.round(d * .5), S.maxHp - S.hp); if (b > 0) { S.hp += b; tot += b; flo('player', `+${b}`, '#ffe27a', 'GRACE', 340); } }
+      if (has('light', 4, 1)) { const fs = aliveFoes(); if (fs.length) { const notes = []; fs.forEach((F, i) => sideHit(F, tot, '#ffe27a', 'HOLY WRATH', 380 + i * 60, notes)); log(`Holy Wrath: your healing strikes every enemy for ${tot}.`); offKill(); } }
+      S._hpW = S.hp; S._mxW = S.maxHp;
+    } finally { _hwOn = false; }
+  }
+  window.__radGain = radGain;
+  // ---- Water: Flow
+  function overBlock(v) { v = Math.round(v); if (!(v > 0)) return; S.block = (S.block || 0) + v; flo('player', `+${v}`, '#7fd8ff', 'OVERFLOW BLOCK', 480); }
+  function manaO(v, lab, delay) { const room = Math.max(0, S.maxMana - S.mana), g = Math.min(v, room); if (g > 0) { S.mana += g; flo('player', `+${g}`, '#6cb2ff', lab || 'MANA', delay == null ? 320 : delay); } if (v > room && S.phase === 'battle' && S.mastery && has('water', 8)) overBlock(v - room); return g; }
+  function setMM() { if (!S) return; const want = S.phase === 'battle' && S.mastery ? (has('water', 4, 0) ? 10 * (S.flow || 0) : 0) + (has('water', 6, 1) ? 20 : 0) + (S.wwMana || 0) + (has('water', 10, 2) ? S.maxHp : 0) : 0, d = want - (S.mmB || 0); if (!d) return; S.maxMana = (S.maxMana || 100) + d; S.mmB = want; if (S.mana > S.maxMana) S.mana = S.maxMana; }
+  function flowGain(n) { if (!S || S.phase !== 'battle' || !has('water', 1) || !(n > 0)) return; const o = S.flow || 0, nw = o + n; S.flow = nw; flo('player', `+${n}`, '#7fd8ff', 'FLOW', 300);
+    const hits = k => Math.floor(nw / k) - Math.floor(o / k), F = S.enemy && S.enemy.hp > 0 ? S.enemy : aliveFoes()[0];
+    for (let i = hits(3); i > 0 && has('water', 2, 0); i--) heal(Math.max(1, Math.round(S.maxHp * .05)), 'HEALING CURRENT');
+    for (let i = hits(5); i > 0 && has('water', 3, 0); i--) { S.block = (S.block || 0) + 10; flo('player', '+10', '#c8d2e0', 'TIDE GUARD', 420); }
+    for (let i = hits(3); i > 0 && has('water', 4, 1); i--) manaO(3 * nw, 'SPRING TIDE', 440);
+    if (hits(10) > 0 && has('water', 6, 0) && F && !F.frozen && canFreeze(F)) { F.frozen = true; flo('enemy', 'FROZEN', '#82d4ff', 'DEEP FREEZE', 460); log(`Deep Freeze: ${nw} Flow freezes ${ENEMIES[F.id].name}.`); }
+    setMM(); }
+  window.__flowGain = flowGain;
+  // ---- Earth: Hardening
+  function blockGain(v, lab) { v = Math.round(v); if (!(v > 0) || !S || S.phase !== 'battle') return;
+    if (S.mastery && has('earth', 6, 1)) { const room = Math.max(0, S.maxHp - S.hp), h = Math.min(v, room), over = v - h; if (h > 0) heal(h, 'LIVING STONE'); if (over > 0) { S.mhX = (S.mhX || 0) + over; try { recalc(); } catch (e) { } flo('player', `+${over}`, '#b8803e', 'MAX HP', 420); } return; }
+    S.block = (S.block || 0) + v; flo('player', `+${v}`, '#c8d2e0', lab || 'BLOCK', 380); }
+  function hardGain(n) { if (!S || S.phase !== 'battle' || !has('earth', 1) || !(n > 0)) return; S.hard = (S.hard || 0) + n; flo('player', `+${n}`, '#b8803e', 'HARDENING', 300);
+    const per = (has('earth', 2, 0) ? 2 : 0) + (has('earth', 8) ? 3 : 0); if (per) blockGain(per * n, 'HARDENING');
+    if (has('earth', 6, 0)) { S.mhB = 10 * S.hard; try { recalc(); } catch (e) { } } }
+  // ---- Air: Tailwind stacks and Gusts
+  function replay(R, F, lab, dl) { if (!R || !R.dmg || !R.dmg.length || !F || F.hp <= 0) return 0; let tot = 0; if (F === S.enemy) R.dmg.forEach((p, i) => { tot += dealToEnemy(p.p, p.t, i ? '' : lab, (dl || 0) + i * 90); }); else { R.dmg.forEach(p => { tot += partDmg(F, { t: p.t, p: p.p }).d; }); sideHit(F, tot, hexOf(R.dmg[0].t), lab, dl || 0, []); } return tot; }
+  function twGain(n, R, delay) { if (!S || S.phase !== 'battle' || !has('wind', 2) || !(n > 0)) return; S.tw = (S.tw || 0) + n; flo('player', `+${n}`, '#bff5d8', 'TAILWIND', delay == null ? 300 : delay); while (S.tw >= 5) { S.tw -= 5; gust(R); } }
+  function gust(R) {
+    Stage.playerBurst && Stage.playerBurst('#bff5d8'); flo('player', 'GUST', '#e9fff4', 'TAILWIND ×5', 380); log('Tailwind reaches 5: a Gust fires!');
+    const p2 = pickOf('wind', 2), F = S.enemy && S.enemy.hp > 0 ? S.enemy : aliveFoes()[0];
+    if (p2 === 0) { S.twDodge = (S.twDodge || 0) + 5; flo('player', '+5%', '#bff5d8', 'DODGE', 460); }
+    else if (p2 === 1) { S.twCrit = (S.twCrit || 0) + 1; flo('player', '+1%', '#ffd23f', 'CRIT', 460); }
+    if (has('wind', 3, 0) && R && R._air && F && Math.random() < .5) { const t = replay(R, F, 'GUST ECHO', 540); if (t) log(`Gust Echo: your Air skill hits again for ${t}.`); }
+    if (has('wind', 3, 1)) { S.critNext = 100; flo('player', 'NEXT HIT CRITS', '#ffd23f', '', 560); }
+    if (has('wind', 6, 0)) { if (F) { if (F === S.enemy) dealToEnemy(20, 'wind', 'GALE BURST', 580); else trueHit(F, Math.round(20 * modOf(F, 'wind')), 'GALE BURST', '#bff5d8', 580); } heal(5, 'GALE BURST'); }
+    if (has('wind', 10, 1)) { S.flight = 2; flo('player', 'FLIGHT', '#e9fff4', '2 TURNS', 620); log('You take flight: physical attacks cannot reach you for 2 turns.'); }
+    offKill();
+  }
+  window.__onDodge = delay => { if (!S || !S.mastery || S.phase !== 'battle') return; const E = S.enemy, dl = delay || 0;
+    if (has('wind', 4, 1)) { S.twCrit = (S.twCrit || 0) + 5; flo('player', '+5%', '#ffd23f', 'RIPOSTE', dl + 300); }
+    if (has('wind', 5, 0) && (S.tw || 0) > 0 && E && E.hp > 0) { const g = stats(); let d = 5 * S.tw; const cr = Math.random() * 100 < (g.crit || 0) + (S.twCrit || 0); if (cr) d = Math.round(d * (2 + (g.critDmg || 0) / 100)); dealToEnemy(d, 'wind', cr ? 'CRITICAL COUNTER' : 'COUNTER GALE', dl + 260); }
+    if (has('wind', 5, 1)) twGain(1, null, dl + 200);
+  };
   function stun(F, notes) { if (!F || F.hp <= 0 || F.stun) return; F.stun = true; Stage.withFoe(F.slot || 0, () => flo('enemy', 'STUN', '#f2d24b', '', 320)); notes && notes.push('<span class="w">stunned it</span>'); }
   function hitFoes(R, E, frac, label, one, notes) {
     let list = aliveFoes().filter(F => F !== E); if (one) list = list.slice(0, 1);
@@ -6927,34 +7002,33 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
     const lastK = hitDmg ? R.dmg[R.dmg.length - 1].k : undefined;
     const add = (t, p) => { if (!hitDmg) return; const q = R.dmg.find(x => x.t === t); if (q) q.p += p; else R.dmg.push({ t, p, k: lastK }); };
     let mul = 1; const T = n => tags.push(n);
-    const p3 = el => pickOf(el, 3), mana = (v, lab) => post.push(() => { S.mana = Math.min(S.maxMana, S.mana + v); flo('player', `+${v}`, '#6cb2ff', lab, 320); });
+    const p3 = el => pickOf(el, 3), mana = (v, lab) => post.push(() => manaO(v, lab, 320));
     R.mLocked = null;
     // ----- fire
     if (has1('fire')) {
-      if (has('fire', 2, 1)) { add('fire', 5); T('Blaze'); }
-      if (has('fire', 3, 0) && E && E.hp >= E.max * (has('fire', 4) ? .5 : 1)) { mul *= 1.3; T('Flashpoint'); }
-      if (has('fire', 3, 1) && hitDmg) { T('Cinders'); const ember = has('fire', 4); pre.push((E2, n) => { hitFoes(R, E2, .25, 'CINDERS', false, n); if (ember) aliveFoes().filter(F => F !== E2).forEach(F => addBurn(F, 1)); }); }
-      if (has('fire', 5, 1) && E && E.burn > 0) { mul *= 1.25; T('Scorch'); }
-      if (has('fire', 5, 0)) post.push(E2 => addBurn(E2, 1));
-      if (has('fire', 6, 0)) mana(5, 'HEAT SINK');
-      if (has('fire', 6, 1) && E && E.burn > 0) { add('fire', 2 * Math.max(1, E.burnS || 1)); T('Pyre'); }
+      if (has('fire', 2, 1) && E && E.burn > 0 && (E.burnS || 0) > 0) { add('fire', 2 * E.burnS); T(`Kindle +${2 * E.burnS}`); }
+      if (has('fire', 3, 0) && hitDmg) { T('Flashburn'); post.push((E2, n) => { if (E2.hp > 0 && E2.burn > 0) { const d = burnTrigger(E2, 'FLASHBURN', 360); E2.burnS = Math.floor((E2.burnS || 0) / 2); if (!(E2.burnS > 0)) E2.burn = 0; n.push(`<span class="w">flashburn sets off its burn for ${d}</span>`); } }); }
+      if (has('fire', 3, 1)) post.push(E2 => aliveFoes().filter(F => F !== E2).forEach(F => addBurn(F, 1)));
+      if (has('fire', 4, 1) && hitDmg) { T('Firestorm'); pre.push((E2, n) => { const tot = R.dmg.reduce((a, p) => a + p.p, 0); if (tot > 0) hitFoes({ dmg: [{ t: 'fire', p: tot * .3 }] }, E2, 1, 'FIRESTORM', false, n); }); }
       if (has('fire', 8) && hitDmg) pre.push((E2, n) => { if (Math.random() < .3) { let tot = 0; R.dmg.forEach((p, i) => { tot += dealToEnemy(p.p, p.t, i ? '' : 'WILDFIRE', 420 + i * 90); }); n.push(`<span class="w">wildfire: it triggers again for ${tot}</span>`); } });
     }
-    if (key === 'fire+fire') { if (pickOf('fire', 7) === 0) { T('Supernova'); pre.push((E2, n) => { hitFoes(R, E2, 1, 'SUPERNOVA', false, n); aliveFoes().forEach(F => addBurn(F, 1)); }); }
-      else if (pickOf('fire', 7) === 1) { T('Dragon\'s Breath'); pre.push((E2, n) => { if (E2.hp <= 0 || modOf(E2, 'fire') === 0) return; addBurn(E2, 5); const d = Math.round((3 * Math.max(1, E2.burnS || 1) + (stats().burnDmg || 0)) * modOf(E2, 'fire')); trueHit(E2, d, 'DRAGON\'S BREATH', '#ff7b3a', 520); n.push(`<span class="w">dragon's breath burns it for ${d}</span>`); }); } }
+    if (hitDmg && has('fire', 5, 0)) post.push(E2 => addBurn(E2, 1));
+    if (hitDmg && has('fire', 5, 1) && E && E.burn > 0) { mul *= 1.3; T('Scorch'); }
+    if (key === 'fire+fire') {
+      if (pickOf('fire', 7) === 0) { T('Inferno'); post.push((E2, n) => { const fs = aliveFoes(), st = fs.reduce((a, F) => a + (F.burn > 0 ? (F.burnS || 0) : 0), 0); if (st > 0) { const d = 5 * st; fs.forEach((F, i) => { const v = Math.round(d * fireMod(F)); if (v > 0) trueHit(F, v, 'INFERNO', '#ff7b3a', 380 + i * 80); }); n.push(`<span class="w">inferno: ${st} burn stack${st > 1 ? 's' : ''} on the field, ${d} Fire damage to every enemy</span>`); } fs.forEach(F => addBurn(F, 3)); }); }
+      else if (pickOf('fire', 7) === 1) { T('Dragon\'s Breath'); post.push((E2, n) => { let tot = 0; aliveFoes().forEach((F, i) => { addBurn(F, 5); if (F.burn > 0) tot += burnTrigger(F, 'DRAGON\'S BREATH', 420 + i * 80); }); n.push(`<span class="w">dragon's breath sets off every burn for ${tot}</span>`); }); }
+    }
     // ----- water
     if (has1('water')) {
-      if (has('water', 2, 0)) post.push(E2 => { if (E2.hp > 0 && modOf(E2, 'water') !== 0) E2.soak = Math.max(E2.soak || 0, 4); });
-      if (has('water', 2, 1)) { R.heal = (R.heal || 0) + 3; T('Mending Tide'); }
-      if (has('water', 3, 0)) { add('water', 6); T('Torrent'); if (has('water', 4)) pre.push((E2, n) => hitFoes({ dmg: [{ t: 'water', p: 6 }] }, E2, 1, 'FLOOD', true, n)); }
-      if (has('water', 3, 1)) { post.push((E2, n) => { if (S.poison || S.pbleed) { S.poison = null; S.pbleed = null; n.push('<span class="w">the water cleanses you</span>'); } }); if (has('water', 4)) R.heal = (R.heal || 0) + 5; T('Cleansing Flow'); }
-      if (has('water', 5, 1)) post.push(() => barrier(6, 'BUBBLE'));
-      if (has('water', 6, 0)) post.push(E2 => { if (E2.hp > 0 && modOf(E2, 'ice') !== 0) E2.chill = Math.min(2, (E2.chill || 0) + 1); });
-      if (has('water', 6, 1)) mana(6, 'WELLSPRING');
-      if (has('water', 8)) post.push(() => { const over = Math.max(0, S.hp + 4 - S.maxHp); heal(4, 'OVERFLOW'); if (over) barrier(Math.min(10, Math.max(S.barrier || 0, over)), 'OVERFLOW'); });
+      if (has('water', 2, 1) && hitDmg && (S.flow || 0) > 0) { add('water', 3 * S.flow); T(`Rising Tide +${3 * S.flow}`); }
+      if (has('water', 5)) post.push(() => { S.wbub = Math.min(3, (S.wbub || 0) + 1); flo('player', 'BUBBLE', '#7fd8ff', `×${S.wbub}`, 360); });
+      if (has('water', 10, 0) && hitDmg && (S.flow || 0) > 0) post.push((E2, n) => { if (E2.hp > 0 && !E2.frozen && canFreeze(E2) && Math.random() * 100 < 5 * S.flow) { E2.frozen = true; flo('enemy', 'FROZEN', '#82d4ff', 'GLACIAL FLOW', 420); n.push('<span class="w">glacial flow freezes it</span>'); } });
     }
-    if (key === 'water+water') { if (pickOf('water', 7) === 0) { T('Tidal Wave'); pre.push((E2, n) => { hitFoes(R, E2, 1, 'TIDAL WAVE', false, n); aliveFoes().forEach(F => F.block = 0); n.push('<span class="w">shields broken</span>'); }); }
-      else if (pickOf('water', 7) === 1) { T('Whirlpool'); post.push((E2, n) => { aliveFoes().forEach(F => { if (modOf(F, 'water') !== 0) F.soak = Math.max(F.soak || 0, 3); F.vuln = Math.min(100, (F.vuln || 0) + 20); F.vulnT = Math.max(F.vulnT || 0, 2); }); n.push('<span class="w">the whirlpool soaks every enemy</span>'); }); } }
+    if (key === 'water+water') {
+      if (pickOf('water', 7) === 0) { T('Torrent +10 Flow'); post.push(() => flowGain(10)); }
+      else if (pickOf('water', 7) === 1) { T('Ocean Soul'); post.push(() => { S.wwMana = (S.wwMana || 0) + 100; setMM(); flo('player', '+100', '#6cb2ff', 'MAX MANA', 300); flowGain(3); }); }
+    }
+    { const fg = (has1('water') && has('water', 1) ? 1 + (has('water', 10, 1) ? 2 : 0) : (has('water', 10, 1) ? 1 : 0)); if (fg > 0) post.push(() => flowGain(fg)); }
     // ----- dark
     if (has1('dark')) {
       if (has('dark', 2, 0)) post.push(E2 => { if (E2.hp > 0 && modOf(E2, 'dark') !== 0) E2.curse = (E2.curse || 0) + 2; });
@@ -6970,43 +7044,40 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
       else if (pickOf('dark', 7) === 1) { T('Soul Harvest'); post.push((E2, n) => { const cm = Math.min(20, (E2 && E2.curse) || 0); if (!cm) return; E2.curse = 0; if (E2.hp > 0) { const hit = () => { if (S.phase === 'battle' && E2.hp > 0) { if (S.enemy === E2) dealToEnemy(10 * cm, 'dark', 'SOUL HARVEST', 0); else trueHit(E2, 10 * cm, 'SOUL HARVEST', '#b18bff', 0); render(); } }; setTimeout(hit, 380); } heal(Math.max(1, Math.round(S.maxHp * .05 * cm)), 'SOUL HARVEST'); const mg = Math.min(Math.round(S.maxMana * .05 * cm), S.maxMana - S.mana); if (mg > 0) { S.mana += mg; flo('player', `+${mg}`, '#6cb2ff', 'MANA', 300); } n.push(`<span class="w">Soul Harvest consumes ${cm} curse mark${cm > 1 ? 's' : ''}: ${10 * cm} Dark damage</span>`); }); } }
     // ----- light
     if (has1('light')) {
-      if (has('light', 2, 0)) { R.block = (R.block || 0) + 4; T('Sanctify'); }
-      if (has('light', 2, 1) && E && modOf(E, 'light') > 1) { add('light', 8); T('Smite'); }
-      if (has('light', 3, 0)) { post.push((E2, n) => { if (S.poison || S.pbleed) { S.poison = null; S.pbleed = null; n.push('<span class="w">the light purifies you</span>'); } }); if (has('light', 4)) R.heal = (R.heal || 0) + 6; T('Purify'); }
-      if (has('light', 3, 1)) { const v = has('light', 4) ? 10 : 5; post.push(() => barrier(v, 'BLESSING')); }
-      if (has('light', 5, 0)) post.push(E2 => { if (E2.hp > 0) E2.blind = Math.max(E2.blind || 0, 25); });
-      if (has('light', 5, 1)) { R.heal = (R.heal || 0) + 3; T('Radiance'); }
-      if (has('light', 6, 0) && hitDmg) { T('Consecrate'); pre.push((E2, n) => hitFoes(R, E2, .3, 'CONSECRATE', false, n)); }
-      if (has('light', 6, 1)) mana(8, 'BEACON');
-      if (has('light', 8)) mana(10, 'EVERLIGHT');
+      if (has('light', 2)) { const rn = 1 + (has('light', 4, 0) ? 1 : 0); post.push(() => radGain(rn)); T(`Radiance +${rn}`); }
+      if (has('light', 5, 0)) { R.heal = (R.heal || 0) + 10; T('Lay on Hands'); }
+      if (has('light', 5, 1) && (S.block || 0) > 0) { add('light', S.block); T(`Shield of Faith +${S.block}`); }
     }
-    if (key === 'light+light') { if (pickOf('light', 7) === 0 && E && E.hp < E.max * .3) { mul *= 2; T('Judgment ×2'); } else if (pickOf('light', 7) === 1) { T('Sanctuary'); post.push((E2, n) => { S.sanct = 2; n.push('<span class="w">sanctuary: you take 50% less damage for 2 turns</span>'); }); } }
+    if (key === 'light+light') {
+      if (pickOf('light', 7) === 0) { T('Miracle'); post.push((E2, n) => { heal(S.maxHp, 'MIRACLE'); radGain(5); n.push('<span class="w">a miracle restores you</span>'); }); }
+      else if (pickOf('light', 7) === 1) { T('Martyr'); post.push((E2, n) => { const lost = Math.floor(S.hp / 2); if (lost > 0) { S.hp -= lost; S._hpW = S.hp; S.block = (S.block || 0) + lost; flo('player', `-${lost}`, '#ff8a7a', 'MARTYR', 200); flo('player', `+${lost}`, '#c8d2e0', 'BLOCK', 420); n.push(`<span class="w">you give ${lost} HP for ${lost} block</span>`); } }); }
+    }
     // ----- air
-    if (has1('wind')) {
-      if (has('wind', 2, 0)) { add('wind', 5); T('Gale Force'); }
-      if (has('wind', 2, 1)) post.push(() => { S.dodge = Math.min(100, (S.dodge || 0) + 20); });
-      if (has('wind', 3, 0) && hitDmg) { T('Crosswind'); const f = has('wind', 4) ? 1 : .5; pre.push((E2, n) => hitFoes(R, E2, f, 'CROSSWIND', true, n)); }
-      if (has('wind', 3, 1)) mana(has('wind', 4) ? 10 : 5, 'UPDRAFT');
-      if (has('wind', 5, 0)) post.push(E2 => { if (E2.hp > 0) { E2.vuln = Math.min(100, (E2.vuln || 0) + 20); E2.vulnT = Math.max(E2.vulnT || 0, 2); } });
-      if (has('wind', 5, 1)) mana(8, 'SLIPSTREAM');
-      if (has('wind', 6, 0)) post.push((E2, n) => { if (Math.random() < .15) stun(E2, n); });
-      if (has('wind', 6, 1) && E && (E.stun || E.blind > 0)) { mul *= 1.3; T('Downburst'); }
-      if (has('wind', 8)) { const ids = [c1, c2].filter(c => c && c.key === 'wind').map(c => c.id); post.push((E2, n) => { ids.forEach(id => { if (Math.random() < .3) { const i = S.disc.indexOf(id); if (i >= 0) { S.disc.splice(i, 1); S.hand.push(id); n.push('<span class="w">an Air card boomerangs back to your hand</span>'); } } }); }); }
+    if (has1('wind')) R._air = true;
+    if (has1('wind') && has('wind', 10, 0) && hitDmg && (S.tw || 0) > 0) { const k = S.tw; T(`Blade Storm ×${k}`); post.push((E2, n) => { for (let i = 0; i < k && E2.hp > 0; i++) { if (E2 === S.enemy) dealToEnemy(6, 'slash', 'BLADE STORM', 320 + i * 150); else trueHit(E2, 6, 'BLADE STORM', '#e6eaf0', 320 + i * 150); } n.push(`<span class="w">the tailwind adds ${k} slash${k > 1 ? 'es' : ''}</span>`); }); }
+    if (has('wind', 4, 0)) post.push(() => { if (R.crit) { S.twDodge = (S.twDodge || 0) + 5; flo('player', '+5%', '#bff5d8', 'SLIPSTREAM', 420); } });
+    if (key === 'wind+wind') {
+      if (pickOf('wind', 7) === 0) { T('Whirlwind'); pre.push(() => aliveFoes().forEach(F => F.block = 0)); post.push(() => twGain(5, R)); }
+      else if (pickOf('wind', 7) === 1) { T('Second Gust'); pre.push(() => aliveFoes().forEach(F => F.block = 0)); post.push((E2, n) => { const t = replay(R, E2, 'SECOND GUST', 480); if (t) n.push(`<span class="w">a second gust hits for ${t}</span>`); }); }
     }
-    if (key === 'wind+wind') { if (pickOf('wind', 7) === 0) { T('Tornado'); pre.push((E2, n) => { hitFoes(R, E2, 1, 'TORNADO', false, n); aliveFoes().forEach(F => F.block = 0); }); } else if (pickOf('wind', 7) === 1) { T('Eye of the Storm'); post.push(() => { S.dodge = Math.max(S.dodge || 0, 60); flo('player', '60%', '#59c9c2', 'DODGE', 300); }); } }
+    if (hitDmg && has('wind', 10, 2)) post.push((E2, n) => { if ((S.tw || 0) > 0 && Math.random() < .5) { const k = S.tw; S.tw = 0; const others = aliveFoes().filter(F => F !== E2), F = others.length ? others[Math.floor(Math.random() * others.length)] : E2; const t = replay(R, F, 'ECHO STRIKE', 560); n.push(`<span class="w">echo strike hits ${F !== E2 ? 'another enemy' : 'again'} for ${t} (used ${k} tailwind)</span>`); } });
+    { const tg = (has1('wind') && has('wind', 2) ? 1 : 0) + (hitDmg && has('wind', 8) ? 1 : 0) + (key === 'wind+wind' && pickOf('wind', 7) === 1 ? 1 : 0); if (tg > 0) post.push(() => twGain(tg, has1('wind') ? R : null)); }
     // ----- earth
-    if (has1('earth')) {
-      if (has('earth', 2, 0)) { R.block = (R.block || 0) + 4; T('Bulwark'); }
-      if (has('earth', 2, 1)) { add('earth', 5); T('Boulder'); }
-      if (has('earth', 3, 0) && hitDmg) { T('Tremor'); const f = has('earth', 4) ? .6 : .3; pre.push((E2, n) => hitFoes(R, E2, f, 'TREMOR', false, n)); }
-      if (has('earth', 3, 1)) { R.block = (R.block || 0) + (has('earth', 4) ? 12 : 6); T('Granite'); }
-      if (has('earth', 5, 0)) post.push((E2, n) => { if (Math.random() < .2) stun(E2, n); });
-      if (has('earth', 5, 1)) post.push(() => barrier(6, 'FORTIFY'));
-      if (has('earth', 6, 0) && E && E.block > 0) { mul *= 1.5; R.breaker = true; T('Shatterpoint'); }
-      if (has('earth', 6, 1) && hitDmg) pre.push((E2, n) => { if (Math.random() < .25) { let tot = 0; R.dmg.forEach((p, i) => { tot += dealToEnemy(Math.round(p.p * .5), p.t, i ? '' : 'AFTERSHOCK', 420 + i * 90); }); n.push(`<span class="w">an aftershock hits for ${tot}</span>`); } });
+    { const blunt = hitDmg && (R.dmg.some(p => p.t === 'blunt') || [c1, c2].some(c => c && CARDS[c.key] && CARDS[c.key].type === 'blunt'));
+      if (has1('earth')) {
+        if (has('earth', 2, 1) && hitDmg && (S.hard || 0) > 0) { add('earth', 3 * S.hard); T(`Tempered +${3 * S.hard}`); }
+        if (has('earth', 3, 0) && hitDmg) { add('blunt', 10); T('Rockfall +10'); }
+        if (has('earth', 3, 1)) post.push(() => blockGain(10, 'STONE WALL'));
+        if (has('earth', 4, 0) && (S.hard || 0) > 0) post.push((E2, n) => { if (E2.hp > 0 && Math.random() * 100 < 3 * S.hard) stun(E2, n); });
+        if (has('earth', 4, 1) && hitDmg && (S.hard || 0) > 0) { add('blunt', 3 * S.hard); T(`Crushing +${3 * S.hard}`); }
+        if (has('earth', 8) && hitDmg && (S.block || 0) > 0) { const v = Math.round(S.block * .5); if (v > 0) { add('earth', v); T(`Bedrock +${v}`); } }
+      }
+      if ((has1('earth') || blunt) && has('earth', 5, 0) && hitDmg) { T('Tremor'); pre.push((E2, n) => hitFoes(R, E2, .5, 'TREMOR', false, n)); }
+      if (hitDmg && (S.eNext || 0) > 0) { add('earth', S.eNext); T(`Avalanche +${S.eNext}`); post.push(() => { S.eNext = 0; }); }
+      if (key === 'earth+earth') { if (pickOf('earth', 7) === 0) { T('Fortress'); post.push(() => blockGain(50, 'FORTRESS')); } else if (pickOf('earth', 7) === 1) { T('Avalanche'); post.push(() => { S.eNext = 50; flo('player', '+50', '#b8803e', 'NEXT ATTACK', 360); }); } }
+      const hg = (has1('earth') && has('earth', 1) ? 1 + (has('earth', 5, 1) ? 1 : 0) : 0) + (!has1('earth') && blunt && has('earth', 5, 1) ? 1 : 0);
+      if (hg > 0) post.push(() => hardGain(hg));
     }
-    if (key === 'earth+earth') { if (pickOf('earth', 7) === 0) { mul *= 1.5; T('Earthquake +50%'); } else if (pickOf('earth', 7) === 1) { R.block = (R.block || 0) + 20; T('Stone Skin'); post.push(() => barrier(10, 'STONE SKIN')); } }
-    if (has1('earth') && has('earth', 8) && R.block) { R.block = Math.round(R.block * 1.5); T('Bedrock'); }
     // ----- secondary elements
     const sk = [...new Set([c1, c2].filter(c => c && SECS[c.key]).map(c => c.key))];
     const pierce = [];
@@ -7047,17 +7118,20 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
       }
       if (L >= 6) pierce.push(k === 'lightning' || k === 'ice' ? k : SEC_BASE[k]);
     });
+    if (has1('light') && has('light', 9)) pierce.push('light');
+    if (has1('fire') && has('fire', 9)) pierce.push('fire');
+    if (has1('wind') && has('wind', 9)) pierce.push('wind');
+    if (has1('water') && has('water', 9)) pierce.push('water');
+    if (has1('earth') && has('earth', 9)) pierce.push('earth');
     if (pierce.length) { T('Pierces immunity'); pre.push(E2 => { E2._pmx = E2.modx; const mx = Object.assign({}, E2.modx || {}); pierce.forEach(t => { if (modOf(E2, t) === 0) mx[t] = 1; }); E2.modx = mx; }); post.push(E2 => { E2.modx = E2._pmx; delete E2._pmx; }); }
     // ----- level 10 auras (every attack)
     if (hitDmg) {
-      if (has('fire', 10, 0)) post.push(E2 => addBurn(E2, 2));
+      if (has('fire', 10, 0)) post.push(E2 => addBurn(E2, 3));
       if (has('dark', 10, 0)) post.push(E2 => { if (E2.hp > 0 && modOf(E2, 'dark') !== 0) E2.curse = (E2.curse || 0) + 1; });
-      if (has('wind', 10, 0)) post.push(E2 => { if (E2.hp > 0) { E2.vuln = Math.min(50, (E2.vuln || 0) + 10); E2.vulnT = Math.max(E2.vulnT || 0, 2); } });
-      if (has('water', 10, 1) && E && E.soak > 0) post.push(() => heal(3, 'RIPTIDE'));
-      if (has('water', 5, 0) && E && E.soak > 0) { mul *= 1.2; T('Undertow'); }
     }
-    if (has('light', 10, 0)) R.block = (R.block || 0) + 3;
-    if (has('earth', 10, 0)) R.block = (R.block || 0) + 3;
+    if (hitDmg && has('light', 10, 0)) post.push(() => radGain(2));
+    if (hitDmg && has('light', 10, 1)) { R.heal = (R.heal || 0) + 10; T('Blessed Strikes'); }
+    if (hitDmg && has('earth', 10, 0)) post.push(() => blockGain(5, 'MOUNTAIN AURA'));
     if (mul !== 1 && hitDmg) R.dmg.forEach(p => p.p = Math.round(p.p * mul));
     if (tags.length) R.gtags = (R.gtags || []).concat(tags);
     R.mPre = pre.concat(R.physPre || []); R.mPost = post.concat(R.physPost || []);
@@ -7068,7 +7142,10 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
   applyFuse = function (c1, c2, R) {
     const E = S.enemy, notes = [];
     if (R && R.mPre && E) R.mPre.forEach(f => { try { f(E, notes); } catch (e) { console.warn(e); } });
+    const hp0 = S.hp, want = R && R.heal ? R.heal + (stats().healBonus || 0) : 0;
     const out = _applyM2.apply(this, arguments);
+    if (R && R.block > 0 && S.mastery && has('earth', 6, 1) && S.phase === 'battle') { const b = Math.min(R.block, S.block || 0); if (b > 0) { S.block -= b; blockGain(b); } }
+    if (want > 0 && S.mastery && has('water', 8)) { const ov = want - Math.max(0, S.hp - hp0); if (ov > 0 && S.hp >= S.maxHp) overBlock(ov); }
     if (R && R.mPost && E) { R.mPost.forEach(f => { try { f(E, notes); } catch (e) { console.warn(e); } }); }
     if (notes.length) { log(`Mastery: ${notes.join(', ')}.`); render(); }
     return out;
@@ -7082,7 +7159,7 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
   const _resM2 = resultHTML;
   resultHTML = function () { if (S && S.phase === 'battle' && !S.busy && S.sel && S.sel.length === 2) { const [c1, c2] = S.sel.map(card); const k = comboLocked(c1, c2); if (k) return `<div class="rhint">${k.split('+').map(x => ELN[x]).join(' + ')} is locked. Unlock it with ${comboUnlockName(k)} on the Elemental Mastery tab.</div>`; } return _resM2.apply(this, arguments); };
   const _statsM2 = stats;
-  stats = function () { const t = _statsM2.apply(this, arguments); if (S && S.mastery && has('fire', 2, 0)) t.burnDmg = (t.burnDmg || 0) + 3; return t; };
+  stats = function () { const t = _statsM2.apply(this, arguments); if (S && S.mastery && has('light', 6, 1)) t.hp = (t.hp || 0) + 50; if (S && S.phase === 'battle') t.hp = (t.hp || 0) + (S.mhB || 0) + (S.mhX || 0); return t; };
   const _hurtM2 = hurtPlayer;
   hurtPlayer = function (raw, delay, pierce) {
     const E = S.enemy; if (S.auroraVeil && raw > 0) { S.auroraVeil = false; flo('player', 'IMMUNE', '#7ff0c4', 'CELESTIAL WARD', delay || 0); return 0; } if (S.sanct > 0 && raw > 0) raw = Math.round(raw * .5);
@@ -7090,20 +7167,23 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
     if (E && E.hp > 0 && raw > 0 && S.mastery) {
       if (has('fire', 10, 1)) addBurn(E, 3);
       if (has('dark', 10, 1) && modOf(E, 'dark') !== 0) E.curse = (E.curse || 0) + 2;
-      if (has('light', 10, 1) && Math.random() < .3) { E.blind = Math.max(E.blind || 0, 30); trueHit(E, 5, 'RETRIBUTION', '#fff0b3', (delay || 0) + 200); }
-      if (has('earth', 10, 1) && blk > 0) trueHit(E, Math.max(1, Math.round(blk * .25)), 'SPIKED HIDE', '#c09461', (delay || 0) + 200);
     }
     return out;
   };
   const _sbM2 = startBattle;
   startBattle = function () {
     const out = _sbM2.apply(this, arguments); if (!S.mastery || S.phase !== 'battle') return out; S.sanct = 0; const fs = aliveFoes();
+    if (has('fire', 4, 0)) fs.forEach(F => addBurn(F, 2));
     if (has('fire', 10, 2)) fs.forEach(F => addBurn(F, 5));
-    if (has('water', 10, 2)) fs.forEach(F => { if (modOf(F, 'water') !== 0) F.soak = Math.max(F.soak || 0, 4); });
+    S.flow = 0; S.wbub = 0; S.wwMana = 0; setMM();
     if (has('dark', 10, 2)) fs.forEach(F => { if (modOf(F, 'dark') !== 0) F.curse = (F.curse || 0) + 3; });
-    if (has('light', 10, 2)) { S.barrier = Math.max(S.barrier || 0, 10); S.barrierT = 3; fs.forEach(F => F.blind = Math.max(F.blind || 0, 30)); }
-    if (has('earth', 10, 2)) { S.barrier = Math.max(S.barrier || 0, 15); S.barrierT = 3; }
-    if (has('wind', 10, 2)) { S.mana = S.maxMana; S.dodge = Math.max(S.dodge || 0, 50); }
+    S.rad = 0; S._hpW = null;
+    if (has('light', 10, 2)) { S.block = (S.block || 0) + 10; setTimeout(() => { if (S.phase === 'battle') { flo('player', '+10', '#c8d2e0', 'DAWN BLOCK', 0); radGain(5, 200); render(); } }, 700); }
+    { const L = PRIM.reduce((a, e) => a + mLv(e), 0); if (L > 0) fs.forEach(F => { if (!(F.elite || F.boss)) return; F.mBon = 2 * L; if (!F.elem) F.elem = foeAtkEl(F) || PRIM[Math.floor(Math.random() * PRIM.length)]; F.mShield = 2 * L; F.block = (F.block || 0) + 2 * L; });
+      if (L > 0 && fs.some(F => F.mBon)) log(`<span class="r">Your mastery (${L} levels) draws stronger foes: elites and bosses gain +${2 * L} elemental damage and ${2 * L} block, and their blows can ignore your block.</span>`); }
+    S.hard = 0; S.eNext = 0; if (S.mhB || S.mhX) { S.mhB = 0; S.mhX = 0; try { recalc(); } catch (e) { } }
+    if (has('earth', 10, 2)) { blockGain(20, 'MOUNTAIN\'S ROOT'); hardGain(2); }
+    S.tw = 0; S.twDodge = 0; S.twCrit = 0; S.flight = 0;
     S.auroraVeil = false; S.afterglow = null; render(); return out;
   };
   const _dhM2 = drawHand;
@@ -7112,8 +7192,7 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
     if (S && S.phase === 'battle' && S.mastery && S.hp > 0) {
       if (S.sanct > 0) S.sanct--;
       if (S.afterglow && S.afterglow.t > 0) { heal(S.afterglow.h, 'AFTERGLOW'); if (--S.afterglow.t <= 0) S.afterglow = null; }
-      if (has('water', 10, 0)) heal(3, 'TIDE AURA');
-      if (has('wind', 10, 1)) S.dodge = Math.max(S.dodge || 0, 25);
+      if (S.flight > 0) S.flight--;
     }
     return out;
   };
@@ -7129,6 +7208,17 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
   { const _hurtFR = hurtPlayer; hurtPlayer = function () { const had = S && S.pburn, out = _hurtFR.apply(this, arguments); if (S && S.fireRes > 0 && S.pburn && S.pburn !== had) { S.pburn = had || null; Stage.float('player', 'BURN RESISTED', '#ff9b4a', 'FIRE POTION', 420); } return out; }; }
   { const _dte = dealToEnemy; dealToEnemy = function (p) { const a = Array.from(arguments); if (S && S.giantNow && a[0] > 0) a[0] *= 2; if (S && S.weakNow && a[0] > 0) a[0] = Math.max(1, Math.round(a[0] * .8)); return _dte.apply(this, a); }; }
   window.__mIgn = t => mLv(t) >= 9 ? 1 : 0;
+  { const _rLW = render; render = function () { try { healWatch(); } catch (e) { } return _rLW.apply(this, arguments); }; }
+  { const _hurtLW = hurtPlayer; hurtPlayer = function (raw, delay, pierce) { try { healWatch(); } catch (e) { } const E = S && S.enemy, args = Array.from(arguments);
+      if (S && S.phase === 'battle' && S.foeT && raw > 0 && E && E.mBon && !pierce && (S.block || 0) > 0 && Math.random() < .3) { args[2] = true; flo('player', 'IGNORES BLOCK', '#ff7a5a', 'PIERCING BLOW', delay || 0); log(`${ENEMIES[E.id].name} lands a piercing blow that ignores your block.`); }
+      if (S && S.phase === 'battle' && S.mastery && raw > 0) { if (S.flight > 0 && E && !foeAtkEl(E)) { flo('player', 'IMMUNE', '#e9fff4', 'FLIGHT', delay || 0); return 0; } if (has('wind', 6, 1) && (S.tw || 0) > 0) args[0] = Math.max(0, Math.round(raw * (1 - .1 * Math.min(10, S.tw))));
+        if (has('water', 3, 1) && (S.flow || 0) > 0 && E) { const el = foeAtkEl(E); if (!el || el === 'fire') args[0] = Math.max(0, Math.round(args[0] * (1 - Math.min(.99, .03 * S.flow)))); }
+        if (S.foeT && (S.wbub || 0) > 0) { S.wbub--; flo('player', 'POP', '#7fd8ff', 'BUBBLE', delay || 0); if (pickOf('water', 5) === 0) { heal(10, 'BUBBLE'); manaO(10, 'BUBBLE', 380); } else manaO(20, 'BUBBLE', 380); }
+        if (has('water', 6, 1) && args[0] > 0 && S.mana > 0) { const ab = Math.min(S.mana, args[0]); S.mana -= ab; args[0] -= ab; flo('player', `-${ab}`, '#6cb2ff', 'MANA SHIELD', delay || 0); if (args[0] <= 0) return 0; } }
+      const b0 = (S && S.block) || 0, out = _hurtLW.apply(this, args);
+      if (S && S.phase === 'battle') { S._hpW = S.hp; S._mxW = S.maxHp; const used = Math.max(0, b0 - (S.block || 0)); if (used > 0 && E && E.hp > 0 && S.mastery && has('earth', 10, 1)) { trueHit(E, used, 'SPIKED HIDE', '#c09461', (delay || 0) + 260); log(`Spiked Hide: ${used} blocked damage is reflected.`); }
+        if (used > 0 && E && E.hp > 0 && S.mastery && has('light', 8)) { trueHit(E, used * 2, 'REFLECT', '#ffe27a', (delay || 0) + 220); log(`Reflect: ${used} blocked damage returns doubled for ${used * 2}.`); } }
+      return out; }; }
   // gear block is one pool per battle: card and class block soak hits first, then the pool, which carries over until it is spent
   { const _hurtBlk = hurtPlayer; hurtPlayer = function (raw, delay, pierce) { const b0 = S.block || 0, g0 = Math.min(S.gblock || 0, b0), out = _hurtBlk.apply(this, arguments); const used = Math.max(0, b0 - (S.block || 0)); if (S.gblock) S.gblock = Math.max(0, S.gblock - Math.max(0, used - (b0 - g0))); return out; }; }
   { const _perf = Stage.perform; Stage.perform = function (R) { window.__curR = R; return _perf.apply(this, arguments); }; }
@@ -7331,13 +7421,13 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
   function burnify(F) {
     if (!F || F._burnAcc) return; let turns = F.burn || 0, stacks = turns > 0 ? 1 : 0;
     Object.defineProperty(F, '_burnAcc', { value: 1 });
-    Object.defineProperty(F, 'burnS', { get: () => stacks, set: v => { stacks = v; }, enumerable: true, configurable: true });
+    Object.defineProperty(F, 'burnS', { get: () => stacks, set: v => { const o = stacks; stacks = v; if (v > o && window.__burnUp) window.__burnUp(F, o, v); }, enumerable: true, configurable: true });
     Object.defineProperty(F, 'burn', { enumerable: true, configurable: true, get: () => turns, set: v => {
       v = Math.max(0, Math.round(+v || 0));
       if (v <= 0) { turns = 0; stacks = 0; return; }
       if (v === turns - 1) { turns = v; return; }            // the turn tick
       if (v < turns) { turns = v; return; }                  // something shortened it
-      stacks += 1; turns = (turns > 0 ? turns : 0) + 3;      // a new application
+      { const o = stacks; stacks += 1; turns = (turns > 0 ? turns : 0) + 3; if (window.__burnUp) window.__burnUp(F, o, stacks); }      // a new application
     } });
   }
   SC.burnify = burnify;
