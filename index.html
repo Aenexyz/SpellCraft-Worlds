@@ -6004,8 +6004,8 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
       row('Bonus bronze', `+${t.gold || 0}%`, t.gold), row('Bag slots', BAG_CAPF(), 1)].concat(
       t.physPct ? [row('Physical damage', `+${t.physPct}%`, 1)] : [], t.barrierStart ? [row('Starting barrier', t.barrierStart, 1)] : [],
       t.execute ? [row('Execute', `${t.execute}%`, 1, 'Bonus damage to weakened foes')] : [], t.stunBlunt ? [row('Blunt stun', `${t.stunBlunt}%`, 1)] : [], ...[['hpPct', 'Max HP bonus', v => `+${v}%`], ['turnHeal', 'Heal per turn', v => `+${v}`], ['reflectPct', 'Reflect', v => `${v}%`], ['manaHit', 'Mana from damage taken', v => `${v}%`], ['curseRes', 'Curse resist', v => `${v}%`], ['darkRes', 'Dark resist', v => `${v}%`], ['elemRes', 'Elemental resist', v => `${v}%`], ['burnRed', 'Burn reduction', v => `-${v}`], ['healBonus', 'Healing bonus', v => `+${v}`], ['regen', 'Heal after battle', v => `+${v}`], ['moveSpd', 'Movement speed', v => `+${v}%`]].filter(([k]) => t[k]).map(([k, l, f]) => row(l, f(t[k]), 1))).join('');
-    const sc = setCounts(), setIds = Object.keys(sc).filter(id => sc[id] > 0 && SETS[id]);
-    const sets = setIds.length ? `<div class="st-sets">${setIds.map(id => { const S2 = SETS[id]; return `<div class="setbox" style="--sc:${S2.color}"><b>${S2.name}</b> <span class="num">${sc[id]}/${SET_PIECES[id].length}</span><ul>${setBonusLines(id).map(l => `<li class="${l.on ? 'on' : ''}"><span class="num">${l.need}</span>${l.title ? `<i>${l.title}:</i> ` : ''}${l.text}</li>`).join('')}</ul></div>`; }).join('')}</div>` : '<p class="cm-help">Wear two or more pieces of the same set to unlock set effects.</p>';
+    const sc = setCounts(), setIds = Object.keys(sc).filter(id => sc[id] > 0 && SETS[id] && setBonusLines(id).some(l => l.on));
+    const sets = setIds.length ? `<div class="st-sets">${setIds.map(id => { const S2 = SETS[id]; return `<div class="setbox" style="--sc:${S2.color}"><b>${S2.name}</b> <span class="num">${sc[id]}/${SET_PIECES[id].length}</span><ul>${setBonusLines(id).filter(l => l.on).map(l => `<li class="${l.on ? 'on' : ''}"><span class="num">${l.need}</span>${l.title ? `<i>${l.title}:</i> ` : ''}${l.text}</li>`).join('')}</ul></div>`; }).join('')}</div>` : '<p class="cm-help">Wear two or more pieces of the same set to unlock set effects.</p>';
     const EL = [['fire', 'Fire'], ['water', 'Water'], ['ice', 'Ice'], ['earth', 'Earth'], ['wind', 'Air'], ['lightning', 'Lightning'], ['dark', 'Dark'], ['light', 'Light'], ['metal', 'Metal'], ['poison', 'Poison'], ['gravity', 'Gravity'], ['aurora', 'Aurora']];
     const ICO = new Set(['fire', 'water', 'ice', 'earth', 'wind', 'lightning', 'dark', 'light']);
     // only the elements you actually have show up, as normal stat tiles (Dark includes souls gathered)
@@ -6779,12 +6779,13 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
   SC.ensure = ensure;
   window.__freePick = () => freeFirst();
   const freeFirst = () => !!(window.__freeElemOK ? window.__freeElemOK() : true) && !PRIM.some(el => mLv(el) > 0);
+  window.__mCost = lv => lv === 10 ? 2 : 1;
   function masteryUp(el, idx) {
     ensure(); const L = mLv(el); if (L >= 10 || !TREE[el]) return;
     const v = TREE[el][L], free = L === 0 && freeFirst();
-    if (!free && !(S.sp > 0)) { S.toast = 'You need a skill point. You get one every time you level up.'; return; }
+    if (!free && !(S.sp >= __mCost(L + 1))) { S.toast = __mCost(L + 1) > 1 ? `Level ${L + 1} needs ${__mCost(L + 1)} skill points.` : 'You need a skill point. You get one every time you level up.'; return; }
     if ((v.t === 'p2' || v.t === 'p3') && !(idx >= 0 && idx < v.o.length)) return;
-    if (!free) S.sp--;
+    if (!free) S.sp -= __mCost(L + 1);
     S.mastery[el] = L + 1; if (v.t === 'p2' || v.t === 'p3') { S.mPick[el] = S.mPick[el] || {}; S.mPick[el][L + 1] = idx; }
     const o = optAt(el, L + 1);
     if (L === 0) { S.toast = `${ELN[el]} unlocked! ${ELN[el]} cards can now go in your deck.`; lockSweep(); if (window.RPG && RPG.onElement) RPG.onElement(el); }
@@ -6882,7 +6883,7 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
       const lx = cx + ux * (R(10) + 30), ly = cy + uy * (R(10) + 30);
       out.push(`<text x="${lx}" y="${ly + 5}" text-anchor="middle" font-size="16" font-weight="700" fill="${col}" font-family="var(--f-display)">${ELN[el].toUpperCase()}</text>`);
       TREE[el].forEach((v, i) => {
-        const lv = i + 1, bx = cx + ux * R(lv), by = cy + uy * R(lv), own = L >= lv, nxt = L + 1 === lv && (S.sp > 0 || (lv === 1 && free));
+        const lv = i + 1, bx = cx + ux * R(lv), by = cy + uy * R(lv), own = L >= lv, nxt = L + 1 === lv && (S.sp >= __mCost(lv) || (lv === 1 && free));
         out.push(`<line x1="${prev[0]}" y1="${prev[1]}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="2.5" opacity="${own ? .95 : .3}"/>`);
         const offs = v.t === 'p2' ? [-14, 14] : v.t === 'p3' ? [-22, 0, 22] : [0];
         let g = `<g class="nd${el === selEl && lv === selLv ? ' cur' : ''}" tabindex="0" role="button" aria-label="${ELN[el]} level ${lv}" data-act="m2_node" data-t="${el}" data-l="${lv}">`;
@@ -6906,18 +6907,18 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
     const secSel = S.mSel && SECS[S.mSel] && !TREE[S.mSel] ? S.mSel : null;
     let el = S.mSel && TREE[S.mSel] ? S.mSel : secSel ? SECS[secSel].p[0] : (PRIM.find(e => mLv(e)) || 'fire');
     const L = mLv(el); let lv = +S.mNode || Math.min(10, L + 1); if (!(lv >= 1 && lv <= 10)) lv = 1;
-    const v = TREE[el][lv - 1], col = ec(el), canBuy = lv === L + 1 && (S.sp > 0 || (lv === 1 && free));
+    const v = TREE[el][lv - 1], col = ec(el), canBuy = lv === L + 1 && (S.sp >= __mCost(lv) || (lv === 1 && free));
     const kind = { el: 'Element', path: 'Path', p2: 'Pick 1 of 2', p3: 'Pick 1 of 3' }[v.t];
     const opts = v.o.map((o, i) => {
       let st = '', btn = '';
       if (v.dep) { const p = L >= 3 ? pickOf(el, 3) : null; const on = p == null || p === i; st = L >= lv && on ? 'got' : (p != null && !on ? 'no' : '');
         return `<div class="m2-opt ${st}"><b>${o.n}</b><span class="m2-tag">${L >= lv && on ? 'Learned' : p != null && !on ? 'Other path' : `If you took ${TREE[el][2].o[i].n}`}</span><p>${o.d}</p></div>`; }
       if (L >= lv) st = (v.o.length === 1 || pickOf(el, lv) === i) ? 'got' : 'no';
-      if (canBuy) btn = `<button type="button" class="btn ${v.o.length > 1 ? '' : 'btn-primary'}" data-act="m2_learn" data-t="${el}" data-i="${i}">${lv === 1 ? (free ? 'Unlock · free' : 'Unlock · 1 point') : 'Learn · 1 point'}</button>`;
-      else btn = `<span class="m2-tag">${st === 'got' ? 'Learned' : st === 'no' ? 'Not chosen' : lv > L + 1 ? `Needs level ${lv - 1}` : 'Needs a skill point'}</span>`;
+      if (canBuy) btn = `<button type="button" class="btn ${v.o.length > 1 ? '' : 'btn-primary'}" data-act="m2_learn" data-t="${el}" data-i="${i}">${lv === 1 ? (free ? 'Unlock · free' : 'Unlock · 1 point') : `Learn · ${__mCost(lv)} point${__mCost(lv) > 1 ? 's' : ''}`}</button>`;
+      else btn = `<span class="m2-tag">${st === 'got' ? 'Learned' : st === 'no' ? 'Not chosen' : lv > L + 1 ? `Needs level ${lv - 1}` : __mCost(lv) > 1 ? `Needs ${__mCost(lv)} skill points` : 'Needs a skill point'}</span>`;
       return `<div class="m2-opt ${st}"><b>${o.n}${o.u ? ` <span class="m2-sub">· ${o.u.split('+').map(x => ELN[x]).join(' + ')}</span>` : ''}</b>${btn}<p>${o.d}</p></div>`;
     }).join('');
-    const depBtn = v.dep && canBuy ? `<button type="button" class="btn btn-primary" style="margin-top:8px" data-act="m2_learn" data-t="${el}" data-i="0">Learn · 1 point</button>` : '';
+    const depBtn = v.dep && canBuy ? `<button type="button" class="btn btn-primary" style="margin-top:8px" data-act="m2_learn" data-t="${el}" data-i="0">${`Learn · ${__mCost(lv)} point${__mCost(lv) > 1 ? 's' : ''}`}</button>` : '';
     const els = PRIM.map(e => `<button type="button" class="m2-el${e === el ? ' sel' : ''}" style="--ec:${ec(e)}" data-act="m2_node" data-t="${e}" data-l="${Math.min(10, mLv(e) + 1)}"><img src="assets/el_${e}.png" alt="">${ELN[e]} <span class="m2-sub">${mLv(e)}/10</span></button>`).join('');
     const secChips = [].map(k => `<button type="button" class="m2-el${k === secSel ? ' sel' : ''}" style="--ec:${SECS[k].col}" data-act="m2_node" data-t="${k}" data-l="1"><span style="display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:${(S.sec[k] || 0) ? SECS[k].col : 'transparent'};border:1.5px solid ${SECS[k].col}"></span>${SECS[k].n} <span class="m2-sub">${S.sec[k] || 0}/6</span></button>`).join('');
     const us = unlockedSet(), secs = [...us.u].map(k => { for (const e of PRIM) for (const t of TREE[e]) for (const o of t.o) if (o.u === k) return o.n; return k; });
@@ -6991,15 +6992,15 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
         return `<div class="mp-row ${st}">${node(lv, st)}<div class="mp-opts"><button type="button" class="mp-opt ${st}" ${can ? `data-act="m2_slearn" data-t="${sel}"` : 'disabled'}><b>${o.n}</b><small>${o.d}</small><i>${got ? 'Learned' : nxt ? (!ready ? 'Needs both elements at Lv 1' : S.sp > 0 ? (lv === 1 ? 'Unlock · 1 point' : 'Learn · 1 point') : 'Needs a skill point') : `Needs level ${lv - 1}`}</i></button></div></div>`; }).join('')}</div>`;
     } else {
       const el = TREE[sel] ? sel : (PRIM.find(e => mLv(e)) || 'fire'), L = mLv(el), col = ec(el);
-      const rows = TREE[el].map((v, idx) => { const lv = idx + 1, got = L >= lv, nxt = lv === L + 1, canBuy = nxt && (S.sp > 0 || (lv === 1 && free)), st = got ? 'got' : nxt ? 'next' : 'lock';
+      const rows = TREE[el].map((v, idx) => { const lv = idx + 1, got = L >= lv, nxt = lv === L + 1, canBuy = nxt && (S.sp >= __mCost(lv) || (lv === 1 && free)), st = got ? 'got' : nxt ? 'next' : 'lock';
         const kind = { el: 'Element', path: 'Path', p2: 'Choose 1 of 2', p3: 'Choose 1 of 3' }[v.t];
         const p3 = L >= 3 ? pickOf(el, 3) : null;
         const opts = v.o.map((o, i) => {
           let os = st, lab;
           if (v.dep) { const on = p3 == null || p3 === i; os = got && on ? 'got' : (p3 != null && !on) ? 'no' : st; lab = got && on ? 'Learned' : p3 != null && !on ? 'Other path' : `If you took ${TREE[el][2].o[i].n}`;
-            const act = canBuy && (p3 == null ? false : p3 === i); return `<button type="button" class="mp-opt ${os}" ${act ? `data-act="m2_learn" data-t="${el}" data-i="0"` : 'disabled'}><b>${o.n}</b><small>${o.d}</small><i>${act ? 'Learn · 1 point' : lab}</i></button>`; }
+            const act = canBuy && (p3 == null ? false : p3 === i); return `<button type="button" class="mp-opt ${os}" ${act ? `data-act="m2_learn" data-t="${el}" data-i="0"` : 'disabled'}><b>${o.n}</b><small>${o.d}</small><i>${act ? `Learn · ${__mCost(lv)} point${__mCost(lv) > 1 ? 's' : ''}` : lab}</i></button>`; }
           if (got) os = (v.o.length === 1 || pickOf(el, lv) === i) ? 'got' : 'no';
-          lab = os === 'got' ? 'Learned' : os === 'no' ? 'Not chosen' : canBuy ? (lv === 1 ? (free ? 'Unlock · free' : 'Unlock · 1 point') : 'Learn · 1 point') : nxt ? 'Needs a skill point' : `Needs level ${lv - 1}`;
+          lab = os === 'got' ? 'Learned' : os === 'no' ? 'Not chosen' : canBuy ? (lv === 1 ? (free ? 'Unlock · free' : 'Unlock · 1 point') : `Learn · ${__mCost(lv)} point${__mCost(lv) > 1 ? 's' : ''}`) : nxt ? (__mCost(lv) > 1 ? `Needs ${__mCost(lv)} skill points` : 'Needs a skill point') : `Needs level ${lv - 1}`;
           return `<button type="button" class="mp-opt ${os}" ${canBuy ? `data-act="m2_learn" data-t="${el}" data-i="${i}"` : 'disabled'}><b>${o.n}${o.u ? ` <em>· ${o.u.split('+').map(x => ELN[x]).join(' + ')}</em>` : ''}</b><small>${o.d}</small><i>${lab}</i></button>`; }).join('');
         return `<div class="mp-row ${st}">${node(lv, st)}<div class="mp-kind">${kind}</div><div class="mp-opts n${v.o.length}">${opts}</div></div>`; }).join('');
       body = `<div class="mp-track" style="--ec:${col}"><h3 class="mp-h"><img src="assets/el_${el}.png" alt="">${ELN[el]} progression <span>${L}/10</span></h3>${rows}</div>`;
