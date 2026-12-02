@@ -6463,9 +6463,11 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
         for (const [k, n] of shown) D.push({ img: `assets/ing_${k}.png`, name: NMI[k] || k, n }); if (full) Dfull = true; } }
     const mimic = fs.some(f => f.id === 'mimic'); if (mimic && S.lastKey) { S.keys = Math.max(0, (S.keys || 0) - 1); S.lastKey = 0; }
     const mlv = Math.max(1, ...fs.map(f => f.lvl || 1)), TIER = mlv <= 10 ? { f: .4, i: .1, b: [2, 10] } : mlv <= 20 ? { f: .3, i: .2, b: [11, 25] } : { f: .3, i: .3, b: [15, 30] };
-    if (!boss && !elite) { let b = 0; fs.forEach(() => { b += TIER.b[0] + Math.floor(Math.random() * (TIER.b[1] - TIER.b[0] + 1)); }); b = Math.round(b * (1 + (stats().gold || 0) / 100)); S.gold += b - (S.lastGold || 0); S.lastGold = b; if (S.reward) S.reward.gold = b; }
+    const ruinsG = S.level === 1 && !sheep && !fs.every(f => f.id === 'mimic'); // the Ancient Ruins pay better: mobs 45-60, elites 55-90 bronze, bosses 1-2.5 silver
+    if (ruinsG) { let b = 0; fs.forEach(f => { b += f.boss ? 100 + Math.floor(Math.random() * 151) : f.elite ? 55 + Math.floor(Math.random() * 36) : 45 + Math.floor(Math.random() * 16); }); b = Math.round(b * (1 + (stats().gold || 0) / 100)); S.gold += b - (S.lastGold || 0); S.lastGold = b; if (S.reward) S.reward.gold = b; }
+    else if (!boss && !elite) { let b = 0; fs.forEach(() => { b += TIER.b[0] + Math.floor(Math.random() * (TIER.b[1] - TIER.b[0] + 1)); }); b = Math.round(b * (1 + (stats().gold || 0) / 100)); S.gold += b - (S.lastGold || 0); S.lastGold = b; if (S.reward) S.reward.gold = b; }
     let bonus = 0;
-    if (boss) { bonus = 250 + Math.round(Math.random() * 150); S.gold += bonus; }
+    if (boss && !ruinsG) { bonus = 250 + Math.round(Math.random() * 150); S.gold += bonus; }
     const gotKey = !sheep && !mimic && Math.random() < (boss ? .2 : elite ? .08 : 0); // key drops cut by 80% if (gotKey) S.keys = (S.keys || 0) + 1;
     if (mimic) { S.gold += S.lastGold; S.lastGold *= 2; if (S.reward) S.reward.gold = S.lastGold; }
     const money = (S.lastGold || 0) + bonus;
@@ -8063,12 +8065,16 @@ function spawnEnemy(s) {
 }
 function _spawnEnemy(s) {
   const T = EN[s.t]; if (s.t === 'ashworth' && !(P.flags.sq === 3)) return;
-  if (s.id && P.flags[s.id] && !(s.id === 'slimeking' && ((P.flags.gq === 1 && !SC.hasKey('kingjelly')) || (P.flags.bq || {}).b_king === 1))) return;
+  const back = s.id && P.flags[s.id] && BOSS_RE.includes(s.id) && ((P.flags.bRe || {})[s.id] || 0) >= 2;
+  if (s.id && P.flags[s.id] && !back && !(s.id === 'slimeking' && ((P.flags.gq === 1 && !SC.hasKey('kingjelly')) || (P.flags.bq || {}).b_king === 1))) return;
   const elite = !T.boss && s.t !== 'barrel' && Math.random() < 0.15, sc = (T.scale || 1) * (elite ? 1.25 : 1);
   const lr = Math.random(), ruins = G.zid === 'ruins', burnt = G.zid === 'village', base = burnt ? 12 + Math.floor(lr * 5) : ruins ? 5 + Math.min(5, Math.floor(lr * lr * 6)) : (lr < .5 ? 1 : lr < .85 ? 2 : 3), lvl = T.boss ? (s.t === 'sorc' ? 25 : 0) : Math.min(burnt ? 17 : ruins ? 10 : 5, base + (elite ? 1 : 0));
   G.ents.push({ lvl: s.lv ? Math.min(s.t === 'slime' ? 5 : s.t === 'redslime' ? 8 : 99, s.lv[0] + Math.floor(Math.random() * (s.lv[1] - s.lv[0] + 1)) + (elite ? 1 : 0)) : lvl, elite, type: s.t, T, def: U[T.def], x: s.x, y: s.y, hx: s.x, hy: s.y, face: -1, anim: 'idle', af: Math.random() * 5, state: s.t === 'barrel' ? 'hide' : 'idle', st: 0, stun: 0, id: s.id, scale: sc, fw: sc * 34, fh: 14, wx: s.x, wy: s.y, wt: 0 });
   if (elite && s.t === 'slime' && Math.random() < 0.5) { const e = G.ents[G.ents.length - 1]; e.fire = 1; e.def = U[EN.redslime.def]; }
+  if (back) G.ents[G.ents.length - 1].re = 1;
 }
+// defeated bosses come back once you have left and re-entered their area twice
+var BOSS_RE = ['warchief', 'boss', 'slimeking'];
 // after the battle the freed spirit of Sir Morrow appears above the dialog, speaks, then fades away
 function spiritOfMorrow() {
   if (G.mode !== 'play') { setTimeout(spiritOfMorrow, 300); return; }
@@ -8179,6 +8185,7 @@ function _enterZone(id, at) {
   for (const o of z.objects) o.shk = -9;
   G.ents = []; G.proj = []; G.fx = []; G.picks = []; G.texts = []; G.boss = null; G.enc = null; G.campUsed = false;
   P.x = at ? at[0] : z.spawn[0]; P.y = at ? at[1] : z.spawn[1]; P.state = 'move'; P.inv = 1.5;
+  { const R = P.flags.bRe = P.flags.bRe || {}; for (const s of z.enemies || []) if (s.id && BOSS_RE.includes(s.id) && P.flags[s.id] && (R[s.id] || 0) < 2) R[s.id] = (R[s.id] || 0) + 1; }
   for (const s of z.enemies || []) spawnEnemy(s);
   if (id === 'ruins' && P.flags.st === 5 && P.flags.lq === 2 && !P.flags.letter) ensureLetterElite();
   G.npcs = (z.npcs || []).map(n => Object.assign({ af: Math.random() * 5 }, n));
@@ -9122,10 +9129,10 @@ function resolveKill(e) {
   for (const q of SIDE) { const f = P.flags; if (f[q.id] === 1 && e.type === q.type) f[q.id + 'N'] = Math.min(q.need, (f[q.id + 'N'] || 0) + 1); }
   if (Math.random() < (T.boss ? 1 : 0.15)) G.picks.push({ type: 'ing', kind: 'meat', x: e.x, y: e.y, v: 1, vx: rnd(-100, 100), vy: rnd(-60, 60), z: 0, vz: 300, t: 0 });
   if (e.id) {
-    P.flags[e.id] = 1;
+    const re = e.re; P.flags[e.id] = 1; if (BOSS_RE.includes(e.id)) (P.flags.bRe = P.flags.bRe || {})[e.id] = 0;
     if (e.id === 'sorcboss') { P.flags.burnTown = 0; P.flags.sorcDead = 1; SC.env = { burnTown: false }; for (const o of G.ents) if (!o.dead && o !== e) { o.dead = true; fx('dead', 128, 128, 7, 10, o.x, o.y, 64, 84, 0.9, 0, { chain: 1 }); } setTimeout(() => { SFX.level(); say({ name: 'Brienne, the Dark Sorcerer', av: 'av_sorc' }, ['No... my flames... my beautiful flames...', 'This is not the end, little hero. Darkness always finds another door.'], null, () => { G.mode = 'victory'; G.vt = 0; }); }, 900); }
-    if (e.id === 'warchief') { P.flags.key = 1; setTimeout(() => { toast('Obtained the Ruins Key!'); SFX.level(); }, 600); }
-    if (e.id === 'boss') { setTimeout(spiritOfMorrow, 900); for (const o of G.ents) if (!o.dead && o !== e) { o.dead = true; fx('dead', 128, 128, 7, 10, o.x, o.y, 64, 84, 0.9, 0, { chain: 1 }); } }
+    if (e.id === 'warchief' && !re) { P.flags.key = 1; setTimeout(() => { toast('Obtained the Ruins Key!'); SFX.level(); }, 600); }
+    if (e.id === 'boss') { if (!re) setTimeout(spiritOfMorrow, 900); for (const o of G.ents) if (!o.dead && o !== e) { o.dead = true; fx('dead', 128, 128, 7, 10, o.x, o.y, 64, 84, 0.9, 0, { chain: 1 }); } }
   }
 }
 window.RPG = {
