@@ -1495,11 +1495,11 @@ const SWORD_DEF={
  starfall_katana:{n:'Darksteel Katana',i:7,grant:'slash',st:{crit:[10,20],critBleed:1}},
  butcher_cleaver:{n:'Busterblade',i:8,grant:'slash',st:{slashCleave:50}},
  ninja_blade:{n:'Ninja Blade',i:9,grant:'slash',st:{dodge:[20,30],dodgeCrit:1,critDodgeUp:10}},
- holy_staff:{n:'Holy Staff',i:10,grant:'light',minR:'epic',st:{light:5,healPct:50,hp:[10,20],lv:{light:1}}}};
+ holy_staff:{n:'Holy Staff',i:10,grant:null,minR:'epic',st:{light:5,healPct:50,hp:[10,20],lv:{light:1}}}};
 for(const k in SWORD_DEF){const d=SWORD_DEF[k],o=ITEMS[k]||(ITEMS[k]={});Object.assign(o,{name:d.n,slot:'weapon',grant:d.grant,sword:1,iconAt:d.i,stats:{}});delete o.icon;for(const x in d.st)o.stats[x]=Array.isArray(d.st[x])?d.st[x][0]:d.st[x]}
 const RANK_OF=r=>({common:0,rare:1,epic:2,unique:3,legendary:4})[r]||0;
 const SWORD_GLV={common:1,rare:2,epic:2,unique:3,legendary:3};
-function swordStats(k,rarity){if(k==='holy_staff'){const rk=Math.max(2,RANK_OF(rarity));return{light:5*(rk-1),healPct:{2:50,3:75,4:100}[rk],hp:10+Math.floor(Math.random()*11),lv:{light:1},glv:SWORD_GLV[rarity]||2}}const d=SWORD_DEF[k],rk={common:0,rare:1,epic:2,unique:3,legendary:4}[rarity]||0,st={};for(const x in d.st){const v=d.st[x];st[x]=Array.isArray(v)?v[0]+Math.round((v[1]-v[0])*Math.min(1,(rk+Math.random())/5)):(typeof v==='object'?{...v}:v)}st.glv=d.fixLv||SWORD_GLV[rarity]||1;return st}
+function swordStats(k,rarity){if(k==='holy_staff'){const rk=Math.max(2,RANK_OF(rarity));return{light:5*(rk-1),healPct:{2:50,3:75,4:100}[rk],hp:10+Math.floor(Math.random()*11),lv:{light:1}}}const d=SWORD_DEF[k],rk={common:0,rare:1,epic:2,unique:3,legendary:4}[rarity]||0,st={};for(const x in d.st){const v=d.st[x];st[x]=Array.isArray(v)?v[0]+Math.round((v[1]-v[0])*Math.min(1,(rk+Math.random())/5)):(typeof v==='object'?{...v}:v)}st.glv=d.fixLv||SWORD_GLV[rarity]||1;return st}
 window.__swordIcon=()=>{try{const w=S&&S.gear&&S.gear.weapon,it=w&&ITEMS[w.key];return it&&it.iconAt!=null?it.iconAt:null}catch(e){return null}};window.__swordGlow=()=>{try{const w=S&&S.gear&&S.gear.weapon;return w?({common:'#ffffff',rare:'#7db8ff',epic:'#cf9bff',unique:'#ffb347',legendary:'#ff5a5a'})[w.rarity]||'#ffffff':null}catch(e){return null}};
 const GEAR_KEYS=Object.keys(ITEMS).filter(k=>ITEMS[k].slot&&!ITEMS[k].starter&&(ITEMS[k].lay||ITEMS[k].sword||ITEMS[k].slot==='neck'||ITEMS[k].slot==='charm')),POTION_KEYS=Object.keys(ITEMS).filter(k=>!ITEMS[k].slot);
 
@@ -4581,7 +4581,7 @@ const AFFIX={
  dsteel:[['ls',[10,15]],['def',[10,25]],['burnRed',[2,10]],['atk',[5,20]],['crit',[5,15]],['elemRes',10],['moveSpd',10],['dodge',5]]};
 const AFX_N={common:()=>1,rare:()=>2,epic:()=>2+(Math.random()<.5?1:0),unique:()=>3,legendary:()=>4+(Math.random()<.5?1:0)};
 function addAffixes(L){const it=L&&ITEMS[L.key];if(!it||!(it.aset||it.sword))return L;
-  if(it.sword&&!it.starter){if(L.rarity==='common'){L.rarity='rare';if(L.stats&&L.stats.glv)L.stats.glv=SWORD_GLV.rare}const T={rare:4,epic:5,unique:6,legendary:7}[L.rarity]||4,pool=AFFIX.sword;L.stats=L.stats||{};L.afx=L.afx||[];L.afxR=L.rarity;
+  if(it.sword&&!it.starter){if(L.rarity==='common'){L.rarity='rare';if(L.stats&&L.stats.glv)L.stats.glv=SWORD_GLV.rare}const T=(L.key==='holy_staff'?{epic:4,unique:5,legendary:6}:{rare:4,epic:5,unique:6,legendary:7})[L.rarity]||4,pool=AFFIX.sword;L.stats=L.stats||{};L.afx=L.afx||[];L.afxR=L.rarity;
     const lines=()=>Object.keys(L.stats).filter(x=>x!=='glv'&&x!=='lv').length+(L.stats.lv?Object.keys(L.stats.lv).length:0);let g=0;
     while(lines()<T&&g++<120){const i=Math.floor(Math.random()*pool.length);if(L.afx.some(a=>a.i===i))continue;const[k,r]=pool[i];if(k in L.stats)continue;const v=Array.isArray(r)?r[0]+Math.floor(Math.random()*(r[1]-r[0]+1)):r;L.afx.push({i,k,v});L.stats[k]=v}
     return L}const pool=it.sword?AFFIX.sword:AFFIX[it.afxPool||it.set];if(!pool)return L;
