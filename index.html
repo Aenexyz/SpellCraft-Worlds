@@ -785,7 +785,7 @@ body.sc #c{visibility:hidden}
 .pxbox .inv-top{position:sticky;top:-4px;z-index:4;margin:-4px -8px 8px;padding:4px 8px 8px;background:#a47658 url(assets/px_wood_tile.png) 0 0/32px 32px repeat;box-shadow:0 8px 10px -8px #000a}
 .pxbox .inv-top .modal-head{position:static;background:none;box-shadow:none;margin:0;padding:0 0 6px}
 .pxbox .cm-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.pxbox .cm-done{margin-left:auto;min-width:96px}
+.pxbox .cm-done{min-width:96px}.inv-gearw{margin-left:auto;margin-right:8px;position:relative;display:flex}.inv-gear{min-width:50px;font-size:26px !important;padding:2px 10px !important;line-height:1}.inv-gear.on{background:#3a2f48}.inv-setm{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:6px;background:#0b0a0e;border:3px solid #000;box-shadow:inset 0 0 0 1px #3a2f48;border-radius:10px;padding:8px;min-width:150px}.inv-setm .btn{width:100%}
 .pxbox .cm-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:6px;border-top:2px solid #6b412c}
 .pxbox .cm-info{display:flex;gap:8px;align-items:center;margin-left:auto}
 .pxbox .cm-tab{min-width:118px;justify-content:center}
@@ -1501,7 +1501,8 @@ const RANK_OF=r=>({common:0,rare:1,epic:2,unique:3,legendary:4})[r]||0;
 const SWORD_GLV={common:1,rare:2,epic:2,unique:3,legendary:3};
 function swordStats(k,rarity){if(k==='holy_staff'){const rk=Math.max(2,RANK_OF(rarity));return{light:5*(rk-1),healPct:{2:50,3:75,4:100}[rk],hp:10+Math.floor(Math.random()*11),lv:{light:1}}}const d=SWORD_DEF[k],rk={common:0,rare:1,epic:2,unique:3,legendary:4}[rarity]||0,st={};for(const x in d.st){const v=d.st[x];st[x]=Array.isArray(v)?v[0]+Math.round((v[1]-v[0])*Math.min(1,(rk+Math.random())/5)):(typeof v==='object'?{...v}:v)}st.glv=d.fixLv||SWORD_GLV[rarity]||1;return st}
 window.__swordIcon=()=>{try{const w=S&&S.gear&&S.gear.weapon,it=w&&ITEMS[w.key];return it&&it.iconAt!=null?it.iconAt:null}catch(e){return null}};window.__swordGlow=()=>{try{const w=S&&S.gear&&S.gear.weapon;return w?({common:'#ffffff',rare:'#7db8ff',epic:'#cf9bff',unique:'#ffb347',legendary:'#ff5a5a'})[w.rarity]||'#ffffff':null}catch(e){return null}};
-const GEAR_KEYS=Object.keys(ITEMS).filter(k=>ITEMS[k].slot&&!ITEMS[k].starter&&(ITEMS[k].lay||ITEMS[k].sword||ITEMS[k].slot==='neck'||ITEMS[k].slot==='charm')),POTION_KEYS=Object.keys(ITEMS).filter(k=>!ITEMS[k].slot);
+['stormfang','storm_rod','amber_pendant'].forEach(k=>{if(ITEMS[k])ITEMS[k].gone=1});
+const GEAR_KEYS=Object.keys(ITEMS).filter(k=>ITEMS[k].slot&&!ITEMS[k].starter&&!ITEMS[k].gone&&(ITEMS[k].lay||ITEMS[k].sword||ITEMS[k].slot==='neck'||ITEMS[k].slot==='charm')),POTION_KEYS=Object.keys(ITEMS).filter(k=>!ITEMS[k].slot);
 
 const RARITY_GLOW={common:'#ffffff',rare:'#8fd3ff',epic:'#d9b8ff',unique:'#ffb347',legendary:'#ff5a5a'};
 const RANK={common:0,rare:1,epic:2,unique:3,legendary:4};
@@ -5809,7 +5810,8 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
     return doll + `<h3 class="sec-h">Stored equipment <span class="eyebrow">${S.gearBag.length} item${S.gearBag.length === 1 ? '' : 's'} · hover an item for details</span></h3>` + stored;
   }
   function invTop(title, tabs, info, closeAct) {
-    return `<div class="inv-top"><div class="modal-head cm-head">${pxTitle(title)}<button type="button" class="btn btn-primary cm-done" data-act="${closeAct}">Done</button></div>
+    const gearMenu = closeAct === 'closecards' && window.RPG && RPG.unstuck ? `<button type="button" class="btn inv-gear${S.setOpen ? ' on' : ''}" data-act="inv_set" aria-label="Settings" title="Settings">⚙</button>${S.setOpen ? `<div class="inv-setm"><button type="button" class="btn" data-act="inv_unstuck">Unstuck</button><button type="button" class="btn" data-act="inv_title">Main menu</button></div>` : ''}` : '';
+    return `<div class="inv-top"><div class="modal-head cm-head">${pxTitle(title)}<span class="inv-gearw">${gearMenu}</span><button type="button" class="btn btn-primary cm-done" data-act="${closeAct}">Done</button></div>
       <div class="cm-bar"><div class="cm-tabs" role="tablist">${tabs}</div><div class="cm-info">${info}</div></div></div>`;
   }
   const tabBtn = (act, t, cur, label) => `<button type="button" class="btn cm-tab ${cur === t ? 'on' : ''}" data-act="${act}" data-t="${t}" role="tab" aria-selected="${cur === t}">${label}</button>`;
@@ -6250,6 +6252,8 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
   codexHTML = function () { return S && S.herbOpen ? herbHTML() : S && S.smithOpen ? smithHTML() : S && S.shopOpen ? shopHTML2() : S && S.cardsOpen && !S.charOpen ? cardsHTML() : _codexHTML(); };
   document.getElementById('app').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b || !S) return; const act = b.dataset.act, id = b.dataset.id;
+    if (act === 'inv_set') { S.setOpen = !S.setOpen; render(); return; }
+    if (act === 'inv_unstuck' || act === 'inv_title') { S.setOpen = false; S.cardsOpen = false; S.cmSel = null; finish('event'); setTimeout(() => { try { if (act === 'inv_unstuck') RPG.unstuck(); else RPG.toTitle(); } catch (e) { } }, 60); return; }
     if (act === 'closecards') { if (e.target.closest('[data-stop]') && !e.target.closest('button')) return; S.cardsOpen = false; S.cmSel = null; finish('event'); return; }
     if (act === 'read_letter') { letterView(); return; }
     if (act === 'food_eat') { if (window.RPG && RPG.eat) S.toast = RPG.eat(b.dataset.k); render(); return; }
@@ -6787,7 +6791,7 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
     if (S && !S.vestSwap) { S.vestSwap = 1; const BAD = ['brown_shirt', 'white_shirt'], hadShirt = S.gear && S.gear.chest && BAD.includes(S.gear.chest.key); S.gearBag = (S.gearBag || []).filter(g => !BAD.includes(g.key)); if (hadShirt) delete S.gear.chest; }
     if (S && S.gear) { const fixP = g => { if (g && g.key === 'white_pouch') g.stats = { bag: 5 }; }; (S.gearBag || []).forEach(fixP); Object.values(S.gear).forEach(fixP);
       if (S.gear.charm && S.gear.charm.key === 'white_pouch') { const p = S.gear.charm; delete S.gear.charm; if (!S.gear.cape) S.gear.cape = p; else (S.gearBag = S.gearBag || []).push(p); } }
-    if (S && S.gear) { const keep = g => g && ITEMS[g.key] && (ITEMS[g.key].lay || ITEMS[g.key].sword || g.key === 'starter_sword' || ITEMS[g.key].slot === 'neck' || ITEMS[g.key].slot === 'charm'); let ch = 0; for (const sl in S.gear) if (S.gear[sl] && ITEMS[S.gear[sl].key] && !keep(S.gear[sl])) { delete S.gear[sl]; ch = 1; } const nb = (S.gearBag || []).filter(g => !ITEMS[g.key] || keep(g)); if (nb.length !== (S.gearBag || []).length) { S.gearBag = nb; ch = 1; } if (ch && typeof recalc === 'function') recalc(); }
+    if (S && S.gear) { const keep = g => g && ITEMS[g.key] && !ITEMS[g.key].gone && (ITEMS[g.key].lay || ITEMS[g.key].sword || g.key === 'starter_sword' || ITEMS[g.key].slot === 'neck' || ITEMS[g.key].slot === 'charm'); let ch = 0; for (const sl in S.gear) if (S.gear[sl] && ITEMS[S.gear[sl].key] && !keep(S.gear[sl])) { delete S.gear[sl]; ch = 1; } const nb = (S.gearBag || []).filter(g => !ITEMS[g.key] || keep(g)); if (S.stash && S.stash.items) { const ns = S.stash.items.filter(g => !(g && g.key && ITEMS[g.key] && ITEMS[g.key].gone)); if (ns.length !== S.stash.items.length) { S.stash.items = ns; ch = 1; } } if (nb.length !== (S.gearBag || []).length) { S.gearBag = nb; ch = 1; } if (ch && typeof recalc === 'function') recalc(); }
     if (S && window.REMOVED_CARDS) { const bad = k => window.REMOVED_CARDS.has(k); if (S.codex) S.codex = S.codex.filter(x => !String(x.key).split('+').some(bad)); ['deck', 'bag'].forEach(w => { if (S[w]) S[w] = S[w].filter(c => !bad(c.key)); }); }
     if (S && !S.teeTest) { S.teeTest = 1; }
     if (S) { const hasB = (S.gear.chest && S.gear.chest.key === 'brown_shirt') || (S.gearBag || []).some(g => g.key === 'brown_shirt');
@@ -9153,6 +9157,11 @@ function resolveKill(e) {
   }
 }
 window.RPG = {
+  // get a stuck player out of walls/obstacles: nearest open ground, or back to the area's entrance
+  unstuck() { if (!P || !G.zone) return; const ok = (x, y) => x > 40 && y > 60 && x < G.zone.w - 40 && y < G.zone.h - 20 && !solidAt(x - 24, y - 20, 48, 20); let f = null;
+    for (let r = 24; r <= 600 && !f; r += 16) for (let k = 0; k < 24 && !f; k++) { const a = k / 24 * 6.283, x = Math.round(P.x + Math.cos(a) * r), y = Math.round(P.y + Math.sin(a) * r); if (ok(x, y)) f = [x, y]; }
+    if (!f) f = G.zone.spawn; P.x = f[0]; P.y = f[1]; P.state = 'move'; P.inv = 1.5; G.mode = 'play'; if (typeof clampCam === 'function') clampCam(); toast('Unstuck!'); save(); },
+  toTitle() { try { save(); } catch (e) { } G.dialog = null; G.shop = null; G.mode = 'title'; },
   save() { save(); },
   foods() { return foodList(); }, addIng(k, n) { P.ing[k] = Math.max(0, (P.ing[k] || 0) + n); }, addFood(k, n) { if (k === 'roast') P.meat = Math.max(0, (P.meat || 0) + n); else { S.food = S.food || {}; S.food[k] = Math.max(0, (S.food[k] || 0) + n); } }, eat(k) { return eatFood(k); }, herbShop(t) { return herbShopList(t); }, herbDo(t, i) { return herbShopDo(t, i); },
   questItems() { const b = (P && P.flags && P.flags.boneQ === 1) ? (P.flags.bones || 0) : 0; return b ? [{ name: 'Goblin Bones', img: 'assets/qi_bone.png', count: b, text: `For Elder Brienne's research (${b}/${BONE_NEED})` }] : []; },
