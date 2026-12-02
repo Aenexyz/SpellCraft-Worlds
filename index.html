@@ -8197,7 +8197,7 @@ function spawnBMD() { // the Black Market Dealer: 10% chance on entering any are
   G.bmStock = SC.makeBlackMarket(); setTimeout(() => toast('A hooded dealer lurks somewhere in this area...'), 1600);
 }
 { const _spE = spawnEnemy; spawnEnemy = function (s) { try { if (s && solidAt(s.x - 17, s.y - 14, 34, 14)) { let found = null; for (let r = 16; r <= 480 && !found; r += 16) for (let k = 0; k < 16 && !found; k++) { const a = k / 16 * 6.283, x = Math.round(s.x + Math.cos(a) * r), y = Math.round(s.y + Math.sin(a) * r); if (!solidAt(x - 24, y - 20, 48, 20)) found = [x, y]; } if (found) s = Object.assign({}, s, { x: found[0], y: found[1] }); } } catch (e) { } return _spE.call(this, s); }; }
-function enterZone(id, at) { _enterZone(id, at); try { spawnBounties(); } catch (e) { } G.bmStock = null; try { if (!BM_TOWN.has(id) && !G.zone.safe && (window.__forceBMD || Math.random() < 0.1)) spawnBMD(); } catch (e) { } if (id === 'south' && P.flags.sq >= 3 && !G.npcs.some(x => x.id === 'dane')) G.npcs.push({ id: 'dane', name: 'Corporal Dane', kind: 'guard', x: 1450, y: 730, av: 'av_guard', af: 0 }); }
+function enterZone(id, at) { _enterZone(id, at); if (P && P.flags && P.flags.sorcDead) G.npcs = G.npcs.filter(n => n.id !== 'elder'); try { spawnBounties(); } catch (e) { } G.bmStock = null; try { if (!BM_TOWN.has(id) && !G.zone.safe && (window.__forceBMD || Math.random() < 0.1)) spawnBMD(); } catch (e) { } if (id === 'south' && P.flags.sq >= 3 && !G.npcs.some(x => x.id === 'dane')) G.npcs.push({ id: 'dane', name: 'Corporal Dane', kind: 'guard', x: 1450, y: 730, av: 'av_guard', af: 0 }); }
 function _enterZone(id, at) {
   const gen = (P && P.flags && P.flags.rgen) || 0;
   if (G.zid && G.breaks) (G.bCache = G.bCache || {})[G.zid] = { gen: G.bGen, list: G.breaks.filter(b => !b.dead) };
@@ -9152,7 +9152,7 @@ function resolveKill(e) {
   if (Math.random() < (T.boss ? 1 : 0.15)) G.picks.push({ type: 'ing', kind: 'meat', x: e.x, y: e.y, v: 1, vx: rnd(-100, 100), vy: rnd(-60, 60), z: 0, vz: 300, t: 0 });
   if (e.id) {
     const re = e.re; P.flags[e.id] = 1; if (BOSS_RE.includes(e.id)) (P.flags.bRe = P.flags.bRe || {})[e.id] = 0;
-    if (e.id === 'sorcboss') { P.flags.burnTown = 0; P.flags.sorcDead = 1; SC.env = { burnTown: false }; for (const o of G.ents) if (!o.dead && o !== e) { o.dead = true; fx('dead', 128, 128, 7, 10, o.x, o.y, 64, 84, 0.9, 0, { chain: 1 }); } setTimeout(() => { SFX.level(); say({ name: 'Brienne, the Dark Sorcerer', av: 'av_sorc' }, ['No... my flames... my beautiful flames...', 'This is not the end, little hero. Darkness always finds another door.'], null, () => { G.mode = 'victory'; G.vt = 0; }); }, 900); }
+    if (e.id === 'sorcboss') { P.flags.burnTown = 0; P.flags.sorcDead = 1; G.npcs = G.npcs.filter(n => n.id !== 'elder'); SC.env = { burnTown: false }; for (const o of G.ents) if (!o.dead && o !== e) { o.dead = true; fx('dead', 128, 128, 7, 10, o.x, o.y, 64, 84, 0.9, 0, { chain: 1 }); } setTimeout(() => { SFX.level(); say({ name: 'Brienne, the Dark Sorcerer', av: 'av_sorc' }, ['No... my flames... my beautiful flames...', 'This is not the end, little hero. Darkness always finds another door.'], null, () => { G.mode = 'victory'; G.vt = 0; }); }, 900); }
     if (e.id === 'warchief' && !re) { P.flags.key = 1; setTimeout(() => { toast('Obtained the Ruins Key!'); SFX.level(); }, 600); }
     if (e.id === 'boss') { if (!re) setTimeout(spiritOfMorrow, 900); for (const o of G.ents) if (!o.dead && o !== e) { o.dead = true; fx('dead', 128, 128, 7, 10, o.x, o.y, 64, 84, 0.9, 0, { chain: 1 }); } }
   }
