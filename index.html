@@ -9235,6 +9235,7 @@ function clampCam() {
 function update(dt) {
   G.t += dt;
   if (window.__stashOpen) { for (const k in keys) keys[k] = false; return; }
+  if (P) P.fw = G.zid === 'proom' ? 96 : 30;
   if (G.fadeTo) {
     const F = G.fadeTo;
     if (F.ph === 'out') { F.a += dt * 3.5; if (F.a >= 1) { F.a = 1; F.ph = 'in'; enterZone(F.to, F.at); if (G.afterZone) { const f = G.afterZone; G.afterZone = null; setTimeout(f, 500); } } }
@@ -9364,7 +9365,7 @@ function drawWorld() {
     else if (it.k && it.k.type === 'gold') { const k = it.k, im = IMG[k.v >= 10000 ? 'coin_gold' : k.v >= 100 ? 'coin_silver' : 'coin_bronze'], sz = 24, sw = Math.max(4, Math.abs(Math.cos(G.t * 4 + k.x * .07)) * sz); if (im) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(im, Math.round(k.x - sw / 2), Math.round(k.y - 30 - k.z + Math.sin(G.t * 5 + k.x) * 2), Math.round(sw), sz); ctx.restore(); } }
     else if (it.k) { const k = it.k; ctx.drawImage(IMG['meatR'], 0, 0, 128, 128, k.x - 26, k.y - 44 - k.z + Math.sin(G.t * 5 + k.x) * 2, 52, 52); }
     else if (it.f) drawFx(it.f);
-    else if (it.p) drawPlayer();
+    else if (it.p) { if (G.zid === 'proom') { ctx.save(); ctx.translate(P.x, P.y); ctx.scale(3, 3); ctx.translate(-P.x, -P.y); drawPlayer(); ctx.restore(); } else drawPlayer(); }
   }
   for (const d of G.debris || []) { ctx.globalAlpha = Math.min(1, (d.life - d.t) * 4); ctx.fillStyle = d.col; ctx.fillRect(Math.round(d.x - d.sz / 2), Math.round(d.y - d.z - d.sz), d.sz, d.sz); } ctx.globalAlpha = 1;
   // projectiles
