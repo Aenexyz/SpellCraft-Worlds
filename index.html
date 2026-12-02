@@ -1219,7 +1219,7 @@ const hexOf=t=>HEX[COLOR[t]]||'#ffffff';
 const OVL={};const ovImg=n=>{let im=OVL[n];if(!im){im=new Image();im.src='assets/'+n+'.png';OVL[n]=im}return im.complete&&im.naturalWidth?im:null};
 window.HERO_LAYERS_OFF=true; // new base hero: old gear art does not fit it; re-enable per item when new art arrives
 window.heroLift=function(){try{return S&&S.gear&&S.gear.feet&&S.gear.feet.key==='darksteel_boots'?6:0}catch(e){return 0}};
-window.gearLayers=function(){const L={top:[],front:[],back:[]};try{if(!S||!S.gear)return L;for(const sl of ['legs','feet','belt','charm','chest','cape','hands','shoulders','head','weapon','shield']){const g=S.gear[sl],it=g&&ITEMS[g.key];if(sl==='head'&&!(it&&it.lay)){const hi=ovImg('L_hair');if(hi)L.top.push(hi)}if(it&&it.lay){const ch=S.gear.chest&&ITEMS[S.gear.chest.key];if(sl==='shoulders'&&g.key==='royal_pauldrons'&&ch&&ch.lay)continue;const im=ovImg(it.lay);if(im)L.top.push(im)}}if(window.HERO_LAYERS_OFF)return L;for(const sl of ['feet','chest','weapon','shield','head']){const g=S.gear[sl],it=g&&ITEMS[g.key];if(!it)continue;if(it.overlay){const im=ovImg(it.overlay);if(im)L.top.push(im)}if(it.layerFront){const im=ovImg(it.layerFront);if(im)L.front.push(im)}if(it.layerBack){const im=ovImg(it.layerBack);if(im)L.back.push(im)}}}catch(e){}return L};
+window.gearLayers=function(){const L={top:[],front:[],back:[]};try{if(!S||!S.gear)return L;for(const sl of ['legs','feet','belt','charm','chest','hands','shoulders','head','weapon','shield']){const g=S.gear[sl],it=g&&ITEMS[g.key];if(sl==='head'&&!(it&&it.lay)){const hi=ovImg('L_hair');if(hi)L.top.push(hi)}if(it&&it.lay){const ch=S.gear.chest&&ITEMS[S.gear.chest.key];if(sl==='shoulders'&&g.key==='royal_pauldrons'&&ch&&ch.lay)continue;const im=ovImg(it.lay);if(im)L.top.push(im)}}if(window.HERO_LAYERS_OFF)return L;for(const sl of ['feet','chest','weapon','shield','head']){const g=S.gear[sl],it=g&&ITEMS[g.key];if(!it)continue;if(it.overlay){const im=ovImg(it.overlay);if(im)L.top.push(im)}if(it.layerFront){const im=ovImg(it.layerFront);if(im)L.front.push(im)}if(it.layerBack){const im=ovImg(it.layerBack);if(im)L.back.push(im)}}}catch(e){}return L};
 window.gearOverlay=function(){const L=gearLayers();return L.top[0]||null};
 const typeColor=t=>`var(--${COLOR[t]||'phys'})`;
 const CARDS={
@@ -5936,7 +5936,7 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
       ${keyHTML()}`;
   }
   function statsTabHTML() {
-    const t = stats(), g = S.gear || {}, ORDER = ['cape', 'legs', 'feet', 'chest', 'belt', 'hands', 'shoulders', 'head', 'weapon'];
+    const t = stats(), g = S.gear || {}, ORDER = ['legs', 'feet', 'chest', 'belt', 'hands', 'shoulders', 'head', 'weapon'];
     const lift = (window.heroLift && window.heroLift()) ? 12 : 0;
     const layers = ORDER.map(sl => { const e = g[sl], it = e && ITEMS[e.key]; return it && it.lay ? `<img src="assets/so/${it.lay}.png" alt="">` : ''; }).join('');
     const row = (lab, val, on, tip) => `<div class="st-row${on ? '' : ' off'}"${tip ? ` title="${tip}"` : ''}><span>${lab}</span><b>${val}</b></div>`;
@@ -8347,6 +8347,7 @@ function chopHit(hx, hy) {
 // gathering by hand: walk up to a plant and press E / click / tap it
 const plantPos = o => [o.x + o.w / 2, o.y + o.h * 0.75];
 const IR = 32; // interact range: half a map tile
+const spotD = sp => sp.k === 'stash' ? Math.hypot(Math.max(0, Math.abs(P.x - sp.x) - 50), Math.max(0, P.y - sp.y, sp.y - 45 - P.y)) : dist(P.x, P.y, sp.x, sp.y); // storage chest: distance from its edge
 const NPC_R = 64; // talk range for NPCs: one map tile
 const GATHER_R = IR;
 function nearPlant(r) { let best = null, bd = r || GATHER_R; for (const o of G.zone.sorted) { if (o.hidden || !harvestOf(o)) continue; const [cx, cy] = plantPos(o), d = dist(P.x, P.y, cx, cy); if (d < bd) { bd = d; best = o; } } return best; }
@@ -9105,7 +9106,7 @@ function tryInteract() {
   }
   for (const sp of SPOTS[G.zid] || []) {
     if (sp.cond && !sp.cond()) continue;
-    if (dist(P.x, P.y, sp.x, sp.y) > IR) continue;
+    if (spotD(sp) > (sp.k === 'stash' ? NPC_R : IR)) continue;
     if (sp.k === 'deadknight') { if (P.flags.kq) continue; knightLetter(); return true; }
     if (sp.k === 'board') { SFX.select(); openBoard(); return true; }
     if (sp.k === 'desk') { readOrder(); return true; }
@@ -9386,7 +9387,7 @@ function drawWorld() {
   if (G.zid === 'village' && dist(P.x, P.y, DUMMY.x, DUMMY.y) < IR && !G.dialog && !G.shop) prompt(DUMMY.x, DUMMY.y - 165, 'E  Train');
   if (G.mode === 'play' && P.state !== 'gather' && !G.dialog && !G.shop) { const o = nearPlant(); if (o) { const [cx] = plantPos(o); prompt(cx, o.y - 16, usingTouch ? 'Tap  Gather' : 'E  Gather'); } }
   for (const f of campfires()) if (dist(P.x, P.y, f.x, f.y) < IR && !G.dialog && !G.shop) prompt(f.x, f.y - 120, fuelOf(f.key) > 0 ? 'E  Cook' : 'E  Light fire (3 Wood)');
-  for (const sp of SPOTS[G.zid] || []) if ((!sp.cond || sp.cond()) && dist(P.x, P.y, sp.x, sp.y) < 100 && !G.dialog && !(sp.k !== 'stash' && (sp.repeat ? G.campUsed : P.opened[sp.id]))) prompt(sp.x, sp.y - (sp.k === 'chest' ? 90 : 140), 'E  ' + (sp.k === 'chest' ? (SC.keyCount() ? `Open (keys: ${SC.keyCount()})` : 'Locked: needs a key') : (sp.label || 'Open')));
+  for (const sp of SPOTS[G.zid] || []) if ((!sp.cond || sp.cond()) && (sp.k === 'stash' ? spotD(sp) <= NPC_R : dist(P.x, P.y, sp.x, sp.y) < 100) && !G.dialog && !(sp.k !== 'stash' && (sp.repeat ? G.campUsed : P.opened[sp.id]))) prompt(sp.x, sp.y - (sp.k === 'chest' ? 90 : 140), 'E  ' + (sp.k === 'chest' ? (SC.keyCount() ? `Open (keys: ${SC.keyCount()})` : 'Locked: needs a key') : (sp.label || 'Open')));
   for (const ex of z.exits || []) { const nx = ex.r[0] + ex.r[2] / 2, ny = ex.r[1] < 10 ? ex.r[1] + 70 : ex.r[1] - 30; if (dist(P.x, P.y, nx, ny) < 330) prompt(nx, ny, ex.label, true); }
   // floating texts
   for (const t of G.texts) { ctx.save(); ctx.globalAlpha = t.life ? Math.max(0, 1 - t.t / t.life) : Math.min(1, (1.1 - t.t) * 3); ctx.font = `bold ${Math.round((t.big ? 26 : 20) * (t.sz || 1))}px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = '#1d1424'; const s = 1 + Math.max(0, 0.25 - t.t) * 2; ctx.translate(t.x, t.y); ctx.scale(s, s); ctx.strokeText(t.s, 0, 0); ctx.fillStyle = t.col; ctx.fillText(t.s, 0, 0); ctx.restore(); }
@@ -9601,7 +9602,7 @@ function touchCtx() {
   if (G.zid === 'village' && dist(P.x, P.y, DUMMY.x, DUMMY.y) < IR) return { ic: 'ic_talk', label: 'TRAIN' };
   const o = nearPlant(); if (o && !campfires().some(f => dist(P.x, P.y, f.x, f.y) < IR)) return { ic: 'ic_hand', label: 'GATHER' };
   for (const f of campfires()) if (dist(P.x, P.y, f.x, f.y) < IR) return { ic: 'ic_fire', label: fuelOf(f.key) > 0 ? 'COOK' : 'LIGHT' };
-  for (const sp of SPOTS[G.zid] || []) { if (sp.cond && !sp.cond()) continue; if (dist(P.x, P.y, sp.x, sp.y) > IR) continue; if (sp.k === 'deadknight' && P.flags.kq) continue; return { ic: 'ic_hand', label: sp.k === 'chest' || sp.k === 'stash' ? 'OPEN' : sp.k === 'board' ? 'READ' : 'SEARCH' }; }
+  for (const sp of SPOTS[G.zid] || []) { if (sp.cond && !sp.cond()) continue; if (spotD(sp) > (sp.k === 'stash' ? NPC_R : IR)) continue; if (sp.k === 'deadknight' && P.flags.kq) continue; return { ic: 'ic_hand', label: sp.k === 'chest' || sp.k === 'stash' ? 'OPEN' : sp.k === 'board' ? 'READ' : 'SEARCH' }; }
   const z = G.zone;
   if (z.gate && inRect(P.x, P.y, z.gate.r, 60)) return { ic: 'ic_hand', label: P.flags.key ? 'ENTER' : 'INSPECT' };
   if (z.chest && dist(P.x, P.y, z.chest.x, z.chest.y) < IR) return { ic: 'ic_hand', label: 'OPEN' };
