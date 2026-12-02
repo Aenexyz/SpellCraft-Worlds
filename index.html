@@ -1106,7 +1106,8 @@ body:has(.modal) .toast{position:fixed;top:14px;left:50%;transform:translateX(-5
 .st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-bottom:12px}
 .st-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;background:#2a2430;box-shadow:inset 0 0 0 1.5px #5a4c56;font-size:13px;color:#e8dccc}
 .st-row b{font-family:var(--f-num,inherit);color:#ffd98a;font-size:14px}
-.st-row.off{opacity:.55}.st-row.off b{color:#cfc4b4}
+.st-row.off{opacity:.55}
+.st-row.st-elr{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ec) 70%,#5a4c56)}.st-row.st-elr b{color:var(--ec)}.st-row.off b{color:#cfc4b4}
 .st-els{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .st-el{display:grid;grid-template-columns:22px 1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:7px;padding:5px 8px;border-radius:7px;background:#2a2430;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ec) 55%,#3a3038);font-size:12.5px;color:#e8dccc}
 .st-el img{width:22px;height:22px;grid-row:1/3;image-rendering:pixelated;object-fit:cover;border-radius:4px}
@@ -5999,7 +6000,7 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
       row('Attack', `+${t.atk || 0}`, t.atk, 'Added to every attack'), row('Block', t.def || 0, t.def),
       row('Crit rate', `${crit}%`, crit, 'Critical hits deal 2x damage'), row('Crit damage', `×${+(2 + (t.critDmg || 0) / 100).toFixed(2)}`, 1),
       row('Dodge rate', `${dodge}%`, dodge), row('Physical damage', `+${t.phys || 0}`, t.phys),
-      row('Dark damage', `+${Math.floor(t.souls || 0)}`, Math.floor(t.souls || 0), 'Dark damage added to every attack, gathered by soul items'), row('Lifesteal', `${t.ls || 0}%`, t.ls), row('Mana per turn', `+${t.mregen || 0}`, t.mregen),
+      row('Lifesteal', `${t.ls || 0}%`, t.ls), row('Mana per turn', `+${t.mregen || 0}`, t.mregen),
       row('Bonus bronze', `+${t.gold || 0}%`, t.gold), row('Bag slots', BAG_CAPF(), 1)].concat(
       t.physPct ? [row('Physical damage', `+${t.physPct}%`, 1)] : [], t.barrierStart ? [row('Starting barrier', t.barrierStart, 1)] : [],
       t.execute ? [row('Execute', `${t.execute}%`, 1, 'Bonus damage to weakened foes')] : [], t.stunBlunt ? [row('Blunt stun', `${t.stunBlunt}%`, 1)] : [], ...[['hpPct', 'Max HP bonus', v => `+${v}%`], ['turnHeal', 'Heal per turn', v => `+${v}`], ['reflectPct', 'Reflect', v => `${v}%`], ['manaHit', 'Mana from damage taken', v => `${v}%`], ['curseRes', 'Curse resist', v => `${v}%`], ['darkRes', 'Dark resist', v => `${v}%`], ['elemRes', 'Elemental resist', v => `${v}%`], ['burnRed', 'Burn reduction', v => `-${v}`], ['healBonus', 'Healing bonus', v => `+${v}`], ['regen', 'Heal after battle', v => `+${v}`], ['moveSpd', 'Movement speed', v => `+${v}%`]].filter(([k]) => t[k]).map(([k, l, f]) => row(l, f(t[k]), 1))).join('');
@@ -6007,10 +6008,12 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
     const sets = setIds.length ? `<div class="st-sets">${setIds.map(id => { const S2 = SETS[id]; return `<div class="setbox" style="--sc:${S2.color}"><b>${S2.name}</b> <span class="num">${sc[id]}/${SET_PIECES[id].length}</span><ul>${setBonusLines(id).map(l => `<li class="${l.on ? 'on' : ''}"><span class="num">${l.need}</span>${l.title ? `<i>${l.title}:</i> ` : ''}${l.text}</li>`).join('')}</ul></div>`; }).join('')}</div>` : '<p class="cm-help">Wear two or more pieces of the same set to unlock set effects.</p>';
     const EL = [['fire', 'Fire'], ['water', 'Water'], ['ice', 'Ice'], ['earth', 'Earth'], ['wind', 'Air'], ['lightning', 'Lightning'], ['dark', 'Dark'], ['light', 'Light'], ['metal', 'Metal'], ['poison', 'Poison'], ['gravity', 'Gravity'], ['aurora', 'Aurora']];
     const ICO = new Set(['fire', 'water', 'ice', 'earth', 'wind', 'lightning', 'dark', 'light']);
-    const els = EL.map(([k, n]) => { const d = t[k] || 0, lv = (t.lv && t.lv[k]) || 0, on = d || lv;
-      return `<div class="st-el${on ? '' : ' off'}" style="--ec:${typeof hexOf === 'function' ? hexOf(k) : '#ccc'}">${ICO.has(k) ? `<img src="assets/el_${k}.png" alt="">` : `<img src="assets/card_${k}.png" alt="" class="st-elc">`}<span>${n}</span><b>${d ? `+${d} dmg` : '+0'}</b>${lv ? `<i>+${lv} card lv</i>` : ''}</div>`; }).join('');
+    // only the elements you actually have show up, as normal stat tiles (Dark includes souls gathered)
+    const els = EL.map(([k, n]) => { const d = (t[k] || 0) + (k === 'dark' ? Math.floor(t.souls || 0) : 0) + (k === 'lightning' ? (t.addl || 0) : 0), lv = (t.lv && t.lv[k]) || 0;
+      if (!d && !lv) return ''; const parts = [d ? `+${d}` : '', lv ? `+${lv} Lv` : ''].filter(Boolean).join(' · ');
+      return `<div class="st-row st-elr" style="--ec:${typeof hexOf === 'function' ? hexOf(k) : '#ccc'}" title="${n} damage${lv ? ` and +${lv} level to ${n} cards` : ''} from gear and charms"><span>${n} damage</span><b>${parts}</b></div>`; }).join('');
     return `<div class="st-wrap"><div class="st-hero"><div class="st-fig" style="--lift:${lift}px"><img src="assets/so/hero.png" alt="Your hero">${layers}</div><div class="st-name">${S.cls ? S.cls[0].toUpperCase() + S.cls.slice(1) : 'Adventurer'}</div></div>
-      <div class="st-cols"><h3 class="sec-h">Character</h3><div class="st-grid">${core}</div><h3 class="sec-h">Set effects</h3>${sets}<h3 class="sec-h">Elemental damage <span class="eyebrow">from gear and charms</span></h3><div class="st-els">${els}</div></div></div>`;
+      <div class="st-cols"><h3 class="sec-h">Character</h3><div class="st-grid">${core}${els}</div><h3 class="sec-h">Set effects</h3>${sets}</div></div>`;
   }
   function cardsHTML() {
     ensure(); if (S.cmTab === 'equip') S.cmTab = 'deck'; const g = grantedCards(), empty = Math.max(0, MAX_CARDS - S.deck.length - g.length), tab = S.cmTab || 'deck', nd = dupGroups().length;
