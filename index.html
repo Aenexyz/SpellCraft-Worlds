@@ -1138,7 +1138,7 @@ window.TS_FAM.slime = { noflip: true, fw: 80, fh: 64, foot: 64, bw: 40, bh: 34, 
 window.TS_FAM.slimeking = { noflip: true, fw: 80, fh: 84, foot: 84, bw: 40, bh: 40, k: .75, anims: { idle: 8, run: 8, attack: 8, attack2: 8, hit: 4, die: 10 }, src: { idle: 'assets/sk_idle.png', run: 'assets/sk_run.png', attack: 'assets/sk_attack.png', attack2: 'assets/sk_attack2.png', hit: 'assets/sk_hit.png', die: 'assets/sk_die.png' } };
 window.TS_FAM.redslime = { noflip: true, fw: 80, fh: 64, foot: 64, bw: 40, bh: 34, k: .75, anims: { idle: 8, run: 8, attack: 8, attack2: 8, hit: 4, die: 10 }, src: { idle: 'assets/rs_idle.png', run: 'assets/rs_run.png', attack: 'assets/rs_attack.png', attack2: 'assets/rs_attack2.png', hit: 'assets/rs_hit.png', die: 'assets/rs_die.png' } };
 window.TS_FAM.mimic = { noflip: true, fw: 80, fh: 72, foot: 70, bw: 30, bh: 40, k: .75, anims: { idle: 6, run: 6, attack: 6, attack2: 6, hit: 4, die: 8 }, src: { idle: 'assets/mm_idle.png', run: 'assets/mm_run.png', attack: 'assets/mm_attack.png', attack2: 'assets/mm_attack2.png', hit: 'assets/mm_hit.png', die: 'assets/mm_die.png' } };
-window.TS_FAM.grik = { fw: 96, fh: 112, foot: 108, bw: 30, bh: 60, k: .19, anims: { idle: 8, run: 8, attack: 6, attack2: 6, hit: 3, die: 8 }, src: { idle: 'assets/gk_idle.png', run: 'assets/gk_run.png', attack: 'assets/gk_attack.png', attack2: 'assets/gk_attack2.png', hit: 'assets/gk_hit.png', die: 'assets/gk_die.png' } }; window.TS_FAM.bbones = { fw: 128, fh: 128, foot: 99, bw: 40, bh: 72, k: 0.21, ts: 1, anims: { idle: 8, run: 8, attack: 8, attack2: 8, hit: 3, die: 8 }, src: { idle: 'assets/bb_idle.png', run: 'assets/bb_run.png', attack: 'assets/bb_run.png', attack2: 'assets/bb_run.png', hit: 'assets/bb_idle.png', die: 'assets/bb_idle.png' } }; window.TS_FAM.cinder = { fw: 96, fh: 112, foot: 108, bw: 30, bh: 60, k: .19, anims: { idle: 8, run: 8, attack: 6, attack2: 6, hit: 3, die: 8 }, src: { idle: 'assets/cf_idle.png', run: 'assets/cf_run.png', attack: 'assets/cf_attack.png', attack2: 'assets/cf_attack2.png', hit: 'assets/cf_hit.png', die: 'assets/cf_die.png' } }; if (window.TS_FAM.tsknight) window.TS_FAM.tsknight.k = 0.27;
+window.TS_FAM.grik = { fw: 96, fh: 112, foot: 108, bw: 30, bh: 60, k: .19, anims: { idle: 8, run: 8, attack: 6, attack2: 6, hit: 3, die: 8 }, src: { idle: 'assets/gk_idle.png', run: 'assets/gk_run.png', attack: 'assets/gk_attack.png', attack2: 'assets/gk_attack2.png', hit: 'assets/gk_hit.png', die: 'assets/gk_die.png' } }; window.TS_FAM.bbones = { fw: 128, fh: 128, foot: 99, bw: 40, bh: 72, k: 0.3, ts: 1, anims: { idle: 8, run: 8, attack: 8, attack2: 8, hit: 3, die: 8 }, src: { idle: 'assets/bb_idle.png', run: 'assets/bb_run.png', attack: 'assets/bb_run.png', attack2: 'assets/bb_run.png', hit: 'assets/bb_idle.png', die: 'assets/bb_idle.png' } }; window.TS_FAM.cinder = { fw: 96, fh: 112, foot: 108, bw: 30, bh: 60, k: .19, anims: { idle: 8, run: 8, attack: 6, attack2: 6, hit: 3, die: 8 }, src: { idle: 'assets/cf_idle.png', run: 'assets/cf_run.png', attack: 'assets/cf_attack.png', attack2: 'assets/cf_attack2.png', hit: 'assets/cf_hit.png', die: 'assets/cf_die.png' } }; if (window.TS_FAM.tsknight) window.TS_FAM.tsknight.k = 0.27;
 window.TS_ENEMIES = {
   shadow_bat: { name: 'Shadow Bat', fam: 'bat', hp: 30, scale: .5, speckAura: true, lore: 'A ruin bat soaked in shadow. Dark motes swirl around it as it flies, and its bite leaves bleeding wounds. Light scatters it.', mods: { light: 2, fire: 1.5, lightning: 1.25, dark: 0, pierce: .75 }, pattern: [['bleed', 3, 2], ['atk', 5], ['stab', 6], ['atk', 4]] },
   mimic: { name: 'Mimic', fam: 'mimic', hp: 34, scale: .36, lore: 'A treasure chest with teeth. It waits among real chests for greedy hands. It hoards coins, never treasure.', mods: { fire: 1.5, blunt: 1.25, pierce: .75, water: .75 }, pattern: [['atk', 5], ['heavy', 9], ['def', 5], ['atk', 6]] },
@@ -1330,7 +1330,7 @@ const EVENTS={
 const EVENT_KEYS=Object.keys(EVENTS);
 Object.assign(ENEMIES,window.TS_ENEMIES||{});LEVELS[0].name='Goblin Plains';LEVELS[0].bg='forest';LEVELS[1].name='Ancient Ruins';LEVELS[1].bg='ruins';LEVELS[1].aura='shadow';
 const INTENTS={bleed:{label:'Bite',icon:'stab',cls:'bleed',note:'makes you bleed'},poison:{label:'Venom',icon:'stab',cls:'poison',note:'poisons you'},atk:{label:'Attack',icon:'atk'},stab:{label:'Stab',icon:'stab',note:'ignores block'},heavy:{label:'Ultimate',icon:'ult',cls:'heavy'},multi:{label:'Flurry',icon:'multi'},
-  drain:{label:'Drain',icon:'drain'},def:{label:'Shield',icon:'shield'},buff:{label:'Empower',icon:'buff'},heal:{label:'Heal',icon:'heal'},absorb:{label:'Absorb',icon:'drain',cls:'heavy',note:'swallows you: 15% of your max HP, ignores block, heals itself, you lose your next turn'}};
+  drain:{label:'Drain',icon:'drain'},def:{label:'Shield',icon:'shield'},buff:{label:'Empower',icon:'buff'},heal:{label:'Heal',icon:'heal'},absorb:{label:'Absorb',icon:'drain',cls:'heavy',note:'swallows you: 15% of your max HP, ignores block, heals itself, you lose your next turn'},tnt:{label:'Throw TNT',icon:'ult',cls:'heavy',note:'blows away all your block and deals 20 Fire damage'}};
 
 /* ================= items ================= */
 const SLOTSHORT={head:'Head',shoulders:'Pads',cape:'Cape',chest:'Body',hands:'Hand',feet:'Feet',weapon:'Wpn',shield:'Off',neck:'Neck',charm:'Charm',belt:'Belt',legs:'Legs'};
@@ -4010,6 +4010,9 @@ window.__cardArt=cardArt;
       addFx(delay||0,760,p=>{const a=p<.5?Math.min(1,p/.1):Math.max(0,1-(p-.5)/.2);if(a<=0)return;ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(X,Y);ctx.scale(L.fl?-1:1,1);const d=Math.max(1,st.ps*.45);ctx.globalAlpha=a;[[d,0],[-d,0],[0,d],[0,-d]].forEach(([dx,dy])=>ctx.drawImage(pur,-L.ax*k+dx,-L.fy*k+dy,L.w*k,L.h*k));ctx.drawImage(blk,-L.ax*k,-L.fy*k,L.w*k,L.h*k);ctx.restore()});
       setTimeout(()=>{ring(X,Y-hh*.5,hh*.6,'#b06cff',0,420,2.4);ring(X,Y-hh*.5,hh*.35,'#e0c8ff',60,360,1.6);burst(X,Y-hh*.5,'#b06cff',24,.2*st.H/400,.05*st.H/400);burst(X,Y-hh*.5,'#1a0a24',14,.15*st.H/400,.04*st.H/400)},(delay||0)+400)},
     bubbleOn(){dfEnsure()},
+     tntThrow(){const e=st.enemy;if(!e)return;const m=enemyMetrics(),pm=playerMetrics();if(!m||!pm)return;if(!window.__dynImg){window.__dynImg=new Image();window.__dynImg.src='assets/dynamite.png'}const im=window.__dynImg,x0=m.x-m.w*.2,y0=m.feet-m.h*.65,x1=pm.x,y1=pm.feet-pm.h*.5;
+       addFx(0,760,p=>{const x=x0+(x1-x0)*p,y=y0+(y1-y0)*p-Math.sin(p*Math.PI)*st.H*.22;if(im.complete&&im.naturalWidth){const s=st.ps*11;ctx.save();ctx.translate(x,y);ctx.rotate(-p*12);ctx.drawImage(im,(Math.floor(p*24)%6)*64,0,64,64,-s/2,-s/2,s,s);ctx.restore()}});
+       ring(x1,y1,st.H*.1,'#ffd84a',760,380,2.4);ring(x1,y1,st.H*.18,'#ff7b3a',800,480,2);ring(x1,y1,st.H*.26,'#ff4a2a',860,520,1.4)},
     lance(){const e=st.enemy;if(!e)return;const T0=now_(),WIND=380,DUR=900;
       const dist=()=>{const m0=enemyMetricsOf(e);return-(m0.x-homeP())+m0.w*.5+st.ps*9};const trail=[],H=[.32,.42,.5,.58,.66];
       addFx(0,WIND+DUR+500,(p,now)=>{const t=now-T0,m=enemyMetricsOf(e);if(!m)return;
@@ -4937,6 +4940,8 @@ function enemyAct(){
   if(E.boss&&!E.charged&&FOE_ATK.includes(intentOf(E)[0])&&(E.bt=(E.bt||0)+1)%(E.rage?2:3)===0){E.charged=true;log(`<b>${def.name}</b> is charging up! Its next attack deals double damage.`);Stage.enemyBurst('#ffcf3a',34);Stage.enemyRing('#ffcf3a');setTimeout(()=>Stage.enemyRing('#ffffff'),180);Stage.float('enemy','CHARGE UP','#ffcf3a','NEXT ATTACK ×2');render();setTimeout(foeEnd,950);return}
   let[t,v,n]=intentOf(E);E.step++;let s=E.str+E.bonus;let eed=0;if(FOE_ATK.includes(t)){const k=foeMul(E);v=Math.round(v*k);s=Math.round(s*k);E.charged=false;eed=foeEl(E,v,s)}
   S._curAtk=t;
+  if(t==='tnt'){Stage.enemyAttack(560,'atk');setTimeout(()=>{if(S.phase==='battle'&&Stage.tntThrow)Stage.tntThrow()},160);
+    setTimeout(()=>{if(S.phase!=='battle')return;const b=S.block||0;S.block=0;if(b>0)Stage.float('player','BLOCK BROKEN','#ffcf3a',`-${b}`,0);const d=Math.max(1,Math.round(v*(1-elResFrac('fire'))));S.hp=Math.max(0,S.hp-d);Stage.float('player',`-${d}`,'#ff7b3a','TNT',140);Stage.playerBurst&&Stage.playerBurst('#ff7b3a');log(`<b>${def.name}</b> hurls a lit stick of TNT! ${b?`It blows away your ${b} block and y`:'Y'}ou take ${d} Fire damage.`);render();setTimeout(foeEnd,750)},1000);return}
   if(t==='absorb'){Stage.absorbOn&&Stage.absorbOn(true);log(`<b>${def.name}</b> turns see-through and swallows you whole!`);render();
     setTimeout(()=>{if(S.phase!=='battle')return;const d=Math.max(1,Math.round(S.maxHp*.15));S.hp=Math.max(0,S.hp-d);Stage.float('player',`-${d}`,'#9be05a','ABSORBED',0);Stage.playerBurst&&Stage.playerBurst('#7fe02a');
       const h=Math.min(Math.round(E.max*.15),E.max-E.hp);if(h>0){E.hp+=h;Stage.float('enemy',`+${h}`,'#7fe08a','ABSORB',220)}
@@ -6096,7 +6101,7 @@ function applyUltimate(cs,R){const E=S.enemy,def=ENEMIES[E.id],notes=[];let tota
     C('sand_bandit', 'gob_torch', { name: 'Sand Bandit', hp: 34, burnHit: false, mods: { water: 1, fire: 1, ice: 1.25 }, pattern: [['atk', 6], ['stab', 7], ['atk', 5], ['def', 5]], lore: 'A raider of the Sunscar Road. The Pale Sun pays him to look the other way.' });
     C('ashworth', 'skel_mage', { name: 'Brother Ashworth', boss: true, hp: 320, abil: ['regen'], mods: { light: 0, dark: 1.75, fire: 1.25, blunt: 1.25 }, pattern: [['heavy', 16], ['multi', 5, 3], ['heal', 18], ['def', 12], ['heavy', 18]], lore: 'A smiling priest of the Pale Sun who blesses every pilgrim on the Sunscar Road. Nobody he blesses is ever the same.' });
     C('gloopus', 'green_slime', { name: 'Gloopus the Glutton', hp: 34, lore: 'A green slime that ate a whole picnic, basket and all. It just keeps growing.' });
-    C('barrelbones', 'gob_barrel', { name: 'Barrelbones', fam: 'bbones', hp: Math.round(((ENEMIES.gob_barrel || {}).hp || 30) * 1.6), lore: 'A goblin who lives in a barrel and ambushes carts on the plains road.' });
+    C('barrelbones', 'gob_barrel', { name: 'Barrelbones', fam: 'bbones', pattern: [['def', 6], ['tnt', 20], ['heavy', 11], ['atk', 7]], hp: Math.round(((ENEMIES.gob_barrel || {}).hp || 30) * 1.6), lore: 'A goblin who lives in a barrel and ambushes carts on the plains road.' });
     C('grimhelm', 'shade_knight', { name: 'Captain Grimhelm', hp: Math.round(((ENEMIES.shade_knight || {}).hp || 40) * 1.5), lore: 'Once a captain of the Lancer Order. The curse kept his rank and took everything else.' });
     C('nightwing', 'shadow_bat', { name: 'Nightwing', hp: Math.round(((ENEMIES.shadow_bat || {}).hp || 30) * 1.6), lore: 'A great bat of the ruins whose shadow aura chills the blood.' }); }
   window.__giantOn = () => { const h = S.hp; S.giantNow = true; recalc(); S.hp = Math.min(S.maxHp, h * 2); window.__giantK = 1.6; };
@@ -8123,6 +8128,7 @@ function spawnBMD() { // the Black Market Dealer: 10% chance on entering any are
   if (!best) return; G.npcs.push({ id: 'bmd', name: 'Black Market Dealer', kind: 'bmd', x: best[0], y: best[1], av: 'av_bmd', af: 0, face: best[0] > P.x ? -1 : 1 });
   G.bmStock = SC.makeBlackMarket(); setTimeout(() => toast('A hooded dealer lurks somewhere in this area...'), 1600);
 }
+{ const _spE = spawnEnemy; spawnEnemy = function (s) { try { if (s && solidAt(s.x - 17, s.y - 14, 34, 14)) { let found = null; for (let r = 16; r <= 480 && !found; r += 16) for (let k = 0; k < 16 && !found; k++) { const a = k / 16 * 6.283, x = Math.round(s.x + Math.cos(a) * r), y = Math.round(s.y + Math.sin(a) * r); if (!solidAt(x - 24, y - 20, 48, 20)) found = [x, y]; } if (found) s = Object.assign({}, s, { x: found[0], y: found[1] }); } } catch (e) { } return _spE.call(this, s); }; }
 function enterZone(id, at) { _enterZone(id, at); try { spawnBounties(); } catch (e) { } G.bmStock = null; try { if (!BM_TOWN.has(id) && !G.zone.safe && (window.__forceBMD || Math.random() < 0.1)) spawnBMD(); } catch (e) { } if (id === 'south' && P.flags.sq >= 3 && !G.npcs.some(x => x.id === 'dane')) G.npcs.push({ id: 'dane', name: 'Corporal Dane', kind: 'guard', x: 1450, y: 730, av: 'av_guard', af: 0 }); }
 function _enterZone(id, at) {
   const gen = (P && P.flags && P.flags.rgen) || 0;
@@ -8416,7 +8422,7 @@ const BOUNTIES = [
   { id: 'b_bat', name: 'Nightwing', what: 'a giant shadow bat', zone: 'ruins', zn: 'the Ancient Ruins', t: 'bat', x: 960, y: 900, lv: 8, sc: 'nightwing', silver: 8, req: () => P.flags.key, lock: 'Needs access to the Ancient Ruins.' },
   { id: 'b_king', name: 'Slime King', what: 'the crowned ruler of the slimes', zone: 'road2', zn: 'Slime Hollow', t: 'slimeking', king: 1, lv: 10, silver: 15 },
   { id: 'b_gloop', name: 'Gloopus the Glutton', what: 'an elite green slime', zone: 'road2', zn: 'Slime Hollow', t: 'slime', x: 2100, y: 1040, lv: 4, sc: 'gloopus', silver: 2 },
-  { id: 'b_barrel', name: 'Barrelbones', what: 'a barrel goblin', zone: 'plains', zn: 'the Goblin Plains', t: 'barrel', x: 1760, y: 930, lv: 5, sc: 'barrelbones', def: 'bbones', silver: 4 },
+  { id: 'b_barrel', name: 'Barrelbones', what: 'a barrel goblin', zone: 'plains', zn: 'the Goblin Plains', t: 'barrel', x: 1760, y: 930, lv: 5, sc: 'barrelbones', def: 'bbones', big: 1.6, silver: 4 },
   { id: 'b_shade', name: 'Captain Grimhelm', what: 'a cursed shadow knight', zone: 'ruins', zn: 'the Ancient Ruins', t: 'bwarrior', x: 960, y: 800, lv: 9, sc: 'grimhelm', silver: 10, req: () => P.flags.key, lock: 'Needs access to the Ancient Ruins.' },
 ];
 const bq = () => (P.flags.bq = P.flags.bq || {});
@@ -8429,7 +8435,7 @@ function spawnBounties() {
     if (b.zones) { const fb = { road2: [1700, 1040], plains: [1600, 1180] }[G.zid] || [b.x, b.y]; [px, py] = fb; const c = G.ents.filter(e => !e.dead && !e.T.boss && !e.bounty); for (let k = 0; k < 20 && c.length; k++) { const o = c[Math.floor(Math.random() * c.length)], x = o.x + rnd(-60, 60), y = o.y + rnd(-40, 40); if (!solidAt(x - 15, y - 14, 30, 14) && dist(x, y, P.x, P.y) > 260) { px = x; py = y; break; } } }
     spawnEnemy({ t: b.t, x: px, y: py }); const e = G.ents[G.ents.length - 1]; if (!e || e.type !== b.t) continue;
     e.elite = true; e.bounty = b.id; e.bsc = b.sc; e.lvl = b.lv; e.scale = (EN[b.t].scale || 1) * 1.4; e.fw = e.scale * 34; e.wt = 1e9; e.stay = 1;
-    e.T = Object.assign({}, EN[b.t], { title: b.name }); e.fire = b.fire ? 1 : 0; if (b.t === 'slime') e.def = U[EN.redslime.def]; if (b.def && U[b.def]) { e.def = U[b.def]; e.scale = 1.1; e.fw = e.scale * 34; }
+    e.T = Object.assign({}, EN[b.t], { title: b.name }); e.fire = b.fire ? 1 : 0; if (b.t === 'slime') e.def = U[EN.redslime.def]; if (b.def && U[b.def]) { e.def = U[b.def]; e.scale = b.big || 1.1; e.fw = e.scale * 34; }
   }
 }
 const BSLOTS = 3, REFRESH_COST = 100;
@@ -9304,7 +9310,8 @@ function update(dt) {
   if (G.mode === 'encounter') {
     G.encT += dt; updateProj(dt);
     if (G.encT > 0.75 && G.enc && G.enc.herd) { G.mode = 'sc'; SC.battle(['angry_sheep', 'angry_sheep', 'angry_sheep', 'angry_sheep', 'angry_sheep'], { zone: G.zid, kind: 'm', swarm: true, layout: { ox: [-.17, -.085, 0, .085, .17], oy: [0, 0, 0, 0, 0] } }); }
-    else if (G.encT > 0.75 && G.enc) { const e = G.enc.group[0]; G.mode = 'sc'; let ids = G.enc.group.map(g => g.bsc || (g.fire ? 'fire_slime' : g.T.sc)), lvs = G.enc.group.map(g => g.lvl || 0); { const ki = ids.indexOf('slime_king'); if (ki >= 0) { ids = ['slime_king', 'fire_slime', 'fire_slime']; lvs = [lvs[ki], lvs[ki], lvs[ki]]; } } SC.battle(ids, { levels: lvs, zone: G.zid, kind: G.enc.boss ? 'boss' : 'm', elite: G.enc.elite, ambush: G.enc.ambush }); }
+    else if (G.encT > 0.75 && G.enc) { const e = G.enc.group[0]; G.mode = 'sc'; let ids = G.enc.group.map(g => g.bsc || (g.fire ? 'fire_slime' : g.T.sc)), lvs = G.enc.group.map(g => g.lvl || 0); { const ki = ids.indexOf('slime_king'); if (ki >= 0) { ids = ['slime_king', 'fire_slime', 'fire_slime']; lvs = [lvs[ki], lvs[ki], lvs[ki]]; } }
+      { const wi = ids.indexOf('gob_chief'); if (wi >= 0) { const L = lvs[wi]; ids = ['gob_tnt', 'gob_chief', 'gob_barrel']; lvs = [L, L, L]; } } SC.battle(ids, { levels: lvs, zone: G.zid, kind: G.enc.boss ? 'boss' : 'm', elite: G.enc.elite, ambush: G.enc.ambush, layout: ids[1] === 'gob_chief' && ids.length === 3 ? { ox: [-.21, 0, .21], oy: [0, 0, 0] } : undefined }); }
     return;
   }
   if (G.mode === 'victory') { G.vt += dt; if (G.vt > 1.5 && (anyHit('Space', 'Enter', 'KeyE', 'T_atk', 'T_use') || mouse.click || mouse.tap)) { G.mode = 'play'; P.flags.won = 1; save(); } return; }
@@ -9514,7 +9521,9 @@ function drawEnemy(e) {
   if (e.elite && e.state !== 'hide') { ctx.save(); ctx.globalAlpha = 0.35 + 0.15 * Math.sin(G.t * 4 + e.x); ctx.fillStyle = e.bounty ? '#ffd23f' : e.fire ? '#ff7b3a' : '#b18bff'; ctx.beginPath(); ctx.ellipse(e.x, e.y, 46 * e.scale, 16 * e.scale, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.save(); ctx.font = `bold 13px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = e.fire ? '#2a0e04' : '#1a0a2a'; const ey = e.T.lvY ? (e.T.lvY * e.scale + 20) : 112 * e.scale, lb = e.bounty ? 'WANTED' : e.fire ? 'FIRE ELITE' : 'ELITE'; ctx.strokeText(lb, e.x, e.y - ey); ctx.fillStyle = e.bounty ? '#ffe27a' : e.fire ? '#ffb46a' : '#d9b8ff'; ctx.fillText(lb, e.x, e.y - ey); ctx.restore();
     if (e.fire) { ctx.save(); for (let i = 0; i < 7; i++) { const u = ((G.t * 0.7 + i / 7) % 1), px = e.x + Math.sin(i * 2.3 + G.t * 2) * 24 * e.scale, py = e.y - 8 - u * 60 * e.scale; ctx.globalAlpha = (1 - u) * .9; ctx.fillStyle = i % 2 ? '#ffd84a' : '#ff6a2a'; ctx.fillRect(Math.round(px), Math.round(py), 4, 4); } ctx.restore(); } }
   ctx.fillStyle = 'rgba(0,0,0,.18)';
-  if (e.state === 'hide') { drawSprite(e.def, 'idle', 0, e.x, e.y, false, 1); return; }
+  if (e.state === 'hide') { const sc = e.bounty ? e.scale : 1; drawSprite(e.def, 'idle', 0, e.x, e.y, false, sc);
+    if (e.bounty) { const ty = 112 * sc; txt('WANTED', e.x, e.y - ty - 18, 13, '#ffe27a', 'center', '#1a0a2a', 4); if (e.T.title) txt(e.T.title, e.x, e.y - ty, 14, '#ffffff', 'center', '#1a1010', 4); }
+    return; }
   if (e.type === 'sorc') drawSorcAura(e);
   if (e.type === 'bat') drawSpecks(e.x, e.y - 64 * e.scale, 30 * e.scale, G.t * 1000, 3);
   drawSprite(e.def, e.anim, e.af, e.x, e.y, e.face < 0, e.scale, 1, e.flash * 0.8);
