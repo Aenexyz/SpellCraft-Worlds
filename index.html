@@ -1248,7 +1248,7 @@ const CARDS={
   counter:{name:'Counter',cat:'def',pow:6,desc:'Hit back when struck.'},
   heal:{name:'Heal',cat:'sup',pow:6,desc:'Restore HP.'}
 };
-const REMOVED_CARDS=new Set(['block','shield','parry','dodge','counter','heal','shieldthrow']);window.REMOVED_CARDS=REMOVED_CARDS;
+const REMOVED_CARDS=new Set(['block','shield','parry','dodge','counter','heal','shieldthrow','ice','lightning']);window.REMOVED_CARDS=REMOVED_CARDS;
 const ALL_KEYS=Object.keys(CARDS).filter(k=>!REMOVED_CARDS.has(k)),ACQ_KEYS=ALL_KEYS.filter(k=>!CARDS[k].item);
 const CATLABEL={phys:'Physical',elem:'Element',def:'Defense',sup:'Support'};
 const CO={phys:0,elem:1,def:2,sup:3};
